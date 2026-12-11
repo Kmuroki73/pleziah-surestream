@@ -19,6 +19,7 @@ const preferenceOptions = ['Women', 'Men', 'All adults', 'Couples', 'LGBTQ+ audi
 
 // Imported creator media from the supplied ForeignLove V35 archive.
 // These are fallback catalogue profiles until matching Supabase creator records are connected.
+const importedMediaManifest: { models: any[] } = { models: [] };
 const importedCreators: Creator[] = [];
 
 
