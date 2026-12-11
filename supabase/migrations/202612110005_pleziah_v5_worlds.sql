@@ -46,6 +46,23 @@ create table if not exists public.pleziah_predictions (
 );
 create index if not exists pleziah_predictions_event_idx on public.pleziah_predictions(event_id);
 
+-- Return only aggregate poll totals and the current viewer's own choice.
+-- Raw voter IDs are never exposed to browsers.
+create or replace function public.pleziah_event_vote_summary(p_event_id text)
+returns table(home_votes bigint, away_votes bigint, my_vote text)
+language sql stable security definer set search_path=public
+as $
+  select
+    count(*) filter (where choice='home'),
+    count(*) filter (where choice='away'),
+    (select p.choice from public.pleziah_predictions p where p.event_id=p_event_id and p.user_id=auth.uid() limit 1)
+  from public.pleziah_predictions
+  where event_id=p_event_id;
+$;
+revoke all on function public.pleziah_event_vote_summary(text) from public;
+grant execute on function public.pleziah_event_vote_summary(text) to anon, authenticated;
+
+
 create table if not exists public.pleziah_memberships (
   user_id uuid primary key references auth.users(id) on delete cascade,
   status text not null default 'inactive' check (status in ('active','inactive','cancelled')),
@@ -91,7 +108,6 @@ drop policy if exists "Members can send Pleziah room messages" on public.pleziah
 create policy "Members can send Pleziah room messages" on public.pleziah_room_messages for insert to authenticated with check (auth.uid()=user_id);
 
 drop policy if exists "Public can read Pleziah predictions" on public.pleziah_predictions;
-create policy "Public can read Pleziah predictions" on public.pleziah_predictions for select using (true);
 drop policy if exists "Members can vote once per event" on public.pleziah_predictions;
 create policy "Members can vote once per event" on public.pleziah_predictions for insert to authenticated with check (auth.uid()=user_id);
 drop policy if exists "Members can update own event vote" on public.pleziah_predictions;
