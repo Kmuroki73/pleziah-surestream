@@ -15,3 +15,7 @@
 .v5-preview-grid img{width:100%;height:100%;object-fit:cover}
 .v5-shorts img{width:100%;max-height:640px;aspect-ratio:9/16;object-fit:cover;background:#140e11}
 @media(max-width:600px){.v5-world-card{min-height:184px}.v5-card-games{gap:4px}.v5-card-games i{font-size:7px;padding:4px 5px}}
+
+/* V7 live fixture previews inside the existing two-column cards. */
+.v5-card-games{display:grid;gap:5px;margin:0 0 9px}.v5-card-games i{font-style:normal;display:block;border-radius:7px;background:#ffffff19;padding:6px 8px;font-size:8px;line-height:1.35;color:#fff}.v5-card-games i small{display:block;font-size:7px;font-weight:900;letter-spacing:.6px;color:#ffffffb5;margin-bottom:2px}.v5-world-card>span{margin:10px 0 4px}.v5-world-card>b{font-size:19px}.v5-world-card p{margin:4px 0 9px}.v5-world-card strong{margin-top:auto}
+@media(max-width:600px){.v5-world-card{min-height:198px}.v5-card-games i{font-size:7px;padding:5px 6px}.v5-world-card>b{font-size:16px}}
