@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { ArrowUpRight, BadgeCheck, CircleUserRound, Heart, LockKeyhole, LogOut, Play, Radio, RefreshCw, ShieldCheck, Sparkles, UserRound, Video } from 'lucide-react';
 import './PleziahHub.css';
-import importedMediaManifest from '@/data/foreignLoveMediaManifest.json';
 
 type MediaItem = { id: string; creator_id: string; title: string; description: string | null; thumbnail_url: string | null; media_type: 'video'|'media_pack'|'image'; price: number | string; has_preview: boolean; duration_seconds: number | null; is_explicit?: boolean; is_published?: boolean; creator_name?: string; creator_username?: string; premium_path?: string; preview_path?: string };
 type Creator = {
@@ -20,13 +19,7 @@ const preferenceOptions = ['Women', 'Men', 'All adults', 'Couples', 'LGBTQ+ audi
 
 // Imported creator media from the supplied ForeignLove V35 archive.
 // These are fallback catalogue profiles until matching Supabase creator records are connected.
-const importedCreators: Creator[] = (importedMediaManifest.models as Array<{id:string;name:string;username:string;photo:string}>).map(model => ({
-  id: `archive-${model.id}`, display_name: model.name, username: model.username,
-  bio: 'Creator profile with imported photos and videos. Profile details and pricing can be completed by the creator.',
-  avatar_url: model.photo, content_categories: ['Imported creator media'],
-  session_price: 0, media_pack_enabled: false, media_pack_price: null,
-  availability_status: 'offline', is_approved: true, is_published: true
-}));
+const importedCreators: Creator[] = [];
 
 
 function AuthPanel({ onSignedIn }: { onSignedIn: () => void }) {
