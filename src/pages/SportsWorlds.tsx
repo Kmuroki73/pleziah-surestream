@@ -26,7 +26,7 @@ export default function SportsWorlds(){
  const xShare=(text:string,url='https://pleziah.top/')=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url);
  const file=useRef<HTMLInputElement>(null),chatEnd=useRef<HTMLDivElement>(null);
  const isHome=area==='home'||loc.pathname==='/',isWorld=area==='world',isEvent=area==='live',isRoom=area==='rooms',isShorts=area==='shorts',isVip=area==='vip',isProfile=area==='profile';const isFuryJoshua=key==='tyson-fury-vs-anthony-joshua';
- useEffect(()=>{const timer=window.setTimeout(()=>setSplash(false),2100);return()=>window.clearTimeout(timer)},[]);
+ useEffect(()=>{const timer=window.setTimeout(()=>setSplash(false),2200);return()=>window.clearTimeout(timer)},[]);
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null));const {data}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null));return()=>data.subscription.unsubscribe()},[]);
  useEffect(()=>{if(!supabase||!user)return;supabase.from('pleziah_memberships').select('status').eq('user_id',user.id).maybeSingle().then(({data})=>setVip(data?.status==='active'))},[user]);
  useEffect(()=>{const client=supabase;if(!client){setShortsLoading(false);return}let active=true;setShortsLoading(true);client.from('pleziah_shorts').select('*').order('created_at',{ascending:false}).limit(50).then(({data,error})=>{if(!active)return;if(error){setNotice('The Shorts feed could not load. Please refresh in a moment.')}else{setShorts((data||[]) as Short[])}setShortsLoading(false)});return()=>{active=false}},[loc.pathname]);
