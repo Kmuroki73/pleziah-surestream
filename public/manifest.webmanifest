@@ -1,3 +1,11 @@
 {
-  "name":"Pleziah — Live Sports & Shorts","short_name":"Pleziah","description":"Live sports rooms, Shorts, fan comments and official viewing links.","start_url":"/","scope":"/","display":"standalone","background_color":"#fbf8f7","theme_color":"#7b243e","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name":"Pleziah — Live Sports & Shorts",
+  "short_name":"Pleziah",
+  "description":"Live sports rooms, Shorts, fan comments and official viewing links.",
+  "start_url":"/",
+  "scope":"/",
+  "display":"standalone",
+  "background_color":"#080808",
+  "theme_color":"#080808",
+  "icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
