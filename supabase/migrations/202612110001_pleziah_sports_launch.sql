@@ -10,7 +10,7 @@ create table if not exists public.pleziah_live_rooms (
   created_at timestamptz not null default now()
 );
 insert into public.pleziah_live_rooms(slug,title,sport,starts_at,watch_url) values
-('fury-vs-joshua','Fury vs Joshua','Boxing','2026-12-11T23:00:00Z','https://www.netflix.com/tudum/features/tyson-fury-anthony-joshua-live-on-netflix'),
+('fury-vs-joshua','Fury vs Joshua','Boxing','2026-12-12T01:30:00Z','https://www.netflix.com/tudum/features/tyson-fury-anthony-joshua-live-on-netflix'),
 ('man-city-vs-chelsea','Man City vs Chelsea','Football','2026-12-12T17:30:00Z','https://www.premierleague.com/en/broadcast-schedules'),
 ('fulham-vs-brentford','Fulham vs Brentford','Football','2026-12-12T15:00:00Z','https://www.premierleague.com/en/broadcast-schedules'),
 ('ipswich-vs-newcastle','Ipswich vs Newcastle','Football','2026-12-12T15:00:00Z','https://www.premierleague.com/en/broadcast-schedules'),
