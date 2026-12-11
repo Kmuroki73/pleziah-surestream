@@ -1,34 +1,41 @@
-# Pleziah Live
+# Pleziah V5 — Sports Worlds
 
-Pleziah is a lightweight sports social app: live event discussion rooms, vertical sports Shorts, comments, official viewing links and optional $2.99 VIP supporter membership.
+Pleziah is a social sports discovery app. Fans enter a sport world, watch vertical Shorts, comment, join live rooms, open official broadcaster links and vote on event outcomes.
 
-## Deploy on Cloudflare Pages
+## Cloudflare Pages deployment
 - Repository: Kmuroki73/pleziah-surestream
-- Framework preset: Vite
+- Framework: Vite
 - Build command: npm run build
-- Build output directory: dist
-- Root directory: repository root
-- Cloudflare Pages discovers the root functions/ directory automatically.
+- Output directory: dist
+- Root directory: /
+- Root-level `functions/` contains Cloudflare Pages Functions.
 
 ## Browser environment variables
-- VITE_SUPABASE_URL
-- VITE_SUPABASE_ANON_KEY
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-## Server-only Cloudflare Pages variables
-- SUPABASE_URL
-- SUPABASE_ANON_KEY
-- SUPABASE_SERVICE_ROLE_KEY
-- PAYPAL_ENV=live
-- PAYPAL_CLIENT_ID
-- PAYPAL_CLIENT_SECRET
+## Cloudflare Pages server-side variables
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `PAYPAL_ENV=live`
+- `PAYPAL_CLIENT_ID`
+- `PAYPAL_CLIENT_SECRET`
+- `SPORTSRC_API_KEY` (football fixture feed)
 
-PayPal checkout creates a USD $2.99 order with the payee set to owenroki73@gmail.com. Use live API credentials belonging to the intended receiving PayPal account. Keep secrets in Cloudflare settings, never in GitHub or browser variables.
+Never expose service-role or provider secrets through `VITE_*` variables or commit secrets to GitHub.
 
 ## Supabase setup
-Apply supabase/migrations/202612110001_pleziah_sports_launch.sql in the Pleziah Supabase project. It creates public event rooms, realtime room messages, Shorts, comments, the public Shorts storage bucket, and membership/payment tables with row-level security. The migration is additive and does not alter ForeignLovee or existing Pleziah creator tables.
+Run `supabase/migrations/202612110005_pleziah_v5_worlds.sql` in the Pleziah Supabase SQL editor. It creates the Shorts, comments, chat, prediction and VIP data structures, enables RLS and configures the public Shorts bucket. The migration is additive and does not modify ForeignLovee.
+
+## VIP payments
+PayPal checkout is USD $2.99 one-time and the server function validates the recipient as `owenroki73@gmail.com`. Add live PayPal credentials and Supabase server variables in Cloudflare Pages. Do not use sandbox credentials with `PAYPAL_ENV=live`.
+
+## Football data
+The Cloudflare Pages Function at `/api/sports/matches` proxies SportSRC fixture data using `SPORTSRC_API_KEY`. It returns fixture metadata and scores only. It does not embed or rebroadcast protected streams. If the key is missing or the plan rejects the request, the UI displays an unavailable state rather than inventing live fixtures.
 
 ## Local development
-Run npm install, then npm run dev. Production build: npm run build; type check: npm run typecheck.
+`npm install`, then `npm run dev`. Validate with `npm run typecheck` and `npm run build`.
 
-## Content and broadcasting
-Pleziah hosts fan discussions and user-submitted clips. Only upload footage you own or are licensed to share. Watch buttons link to official broadcaster information; Pleziah does not rebroadcast protected match or fight footage.
+## Content and rights
+Pleziah is a fan discussion and short-form user content platform, not a broadcaster. Upload only clips you own or are licensed to share. Watch links must point to official broadcasters and availability varies by territory. Community vote percentages reflect Pleziah member votes; they are not bookmaker odds or guaranteed probabilities.

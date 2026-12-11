@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://pleziah.top/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://pleziah.top/world/boxing</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pleziah.top/world/football</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pleziah.top/world/basketball</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pleziah.top/world/mma</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pleziah.top/world/motorsport</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pleziah.top/world/tennis</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://pleziah.top/shorts</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pleziah.top/live/boxing/fury-vs-joshua</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://pleziah.top/live/football/man-city-vs-chelsea</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://pleziah.top/live/football/fulham-vs-brentford</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/ipswich-vs-newcastle</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/liverpool-vs-leeds</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/arsenal-vs-bournemouth</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/brighton-vs-everton</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/sunderland-vs-forest</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/coventry-vs-villa</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pleziah.top/live/football/palace-vs-man-utd</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pleziah.top/vip</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>
