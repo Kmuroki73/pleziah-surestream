@@ -19,3 +19,23 @@
 /* V7 live fixture previews inside the existing two-column cards. */
 .v5-card-games{display:grid;gap:5px;margin:0 0 9px}.v5-card-games i{font-style:normal;display:block;border-radius:7px;background:#ffffff19;padding:6px 8px;font-size:8px;line-height:1.35;color:#fff}.v5-card-games i small{display:block;font-size:7px;font-weight:900;letter-spacing:.6px;color:#ffffffb5;margin-bottom:2px}.v5-world-card>span{margin:10px 0 4px}.v5-world-card>b{font-size:19px}.v5-world-card p{margin:4px 0 9px}.v5-world-card strong{margin-top:auto}
 @media(max-width:600px){.v5-world-card{min-height:198px}.v5-card-games i{font-size:7px;padding:5px 6px}.v5-world-card>b{font-size:16px}}
+
+/* V7 Fight Night launch feature */
+.v7-fight-promo{display:flex;flex-direction:column;gap:8px;margin:22px 0 30px;padding:20px 22px;border-radius:18px;background:linear-gradient(115deg,#3d1020,#8f2946 62%,#bd6a45);color:#fff;text-decoration:none;box-shadow:0 12px 34px #230b1626}
+.v7-fight-promo>span{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#ffd8c6}
+.v7-fight-promo>strong{font-size:clamp(22px,4vw,34px);font-weight:950;letter-spacing:-1px;line-height:1.1}
+.v7-fight-promo>strong i{font-size:.55em;font-style:normal;color:#ffbf98;padding:0 8px}
+.v7-fight-promo>small{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#ffe9e0;font-size:11px}
+.v7-fight-promo>small b{color:#fff;font-weight:900}
+.v7-fight-world{margin:18px 0 24px}
+.v7-fight-detail{background:linear-gradient(135deg,#2b0d19,#6f1e37 68%,#9c4b46)!important;color:#fff}
+.v7-fight-detail h1 em{font-style:normal;color:#ffc19e}
+.v7-fight-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}
+.v7-fight-card>div{display:flex;flex-direction:column;gap:8px;padding:15px;border-radius:12px;background:#ffffff14}
+.v7-fight-card small{font-size:9px;letter-spacing:1px;color:#ffd2bd;font-weight:900}
+.v7-fight-card b{font-size:14px;line-height:1.35}
+.v7-watch-note{padding:18px;border:1px solid #ffffff40;border-radius:14px;background:#170b10a8}
+.v7-watch-note>b{font-size:11px;letter-spacing:1px}
+.v7-watch-note p{font-size:13px;line-height:1.5;color:#f4dce3}
+.v7-watch-note a{display:inline-flex;gap:8px;align-items:center;color:#fff;font-weight:900;font-size:12px;text-decoration:none}
+@media(max-width:650px){.v7-fight-promo{padding:17px;border-radius:14px}.v7-fight-card{grid-template-columns:1fr}.v7-fight-card>div{padding:12px}.v7-fight-detail{padding:20px!important}}
