@@ -18,7 +18,7 @@ export async function onRequestGet({request,env}) {
       const status=String(match.status||'').toLowerCase(),score=match.score||{};
       rows.push({id:String(match.id),competition:String(group.league?.name||'Football'),home:String(match.teams?.home?.name||''),away:String(match.teams?.away?.name||''),kickoff:Number(match.timestamp)?new Date(Number(match.timestamp)*1000).toISOString():null,status:/progress|live|playing/.test(status)?'LIVE':/finish|ended|complete/.test(status)?'FINISHED':'SCHEDULED',minute:match.minute??null,homeScore:typeof score.home==='number'?score.home:null,awayScore:typeof score.away==='number'?score.away:null});
     }
-    const unique=Array.from(new Map(rows.filter(x=>x.home&&x.away).map(x=>[x.id,x])).values()).sort((a,b)=>({LIVE:0,SCHEDULED:1,FINISHED:2}[a.status]-({LIVE:0,SCHEDULED:1,FINISHED:2}[b.status])||String(a.kickoff||'').localeCompare(String(b.kickoff||'')));
+    const unique=Array.from(new Map(rows.filter(x=>x.home&&x.away).map(x=>[x.id,x])).values()).sort((a,b)=>{const order={LIVE:0,SCHEDULED:1,FINISHED:2};return order[a.status]-order[b.status]||String(a.kickoff||'').localeCompare(String(b.kickoff||''));});
     return new Response(JSON.stringify({matches:unique,provider:'SportSRC',updatedAt:new Date().toISOString(),liveCount:unique.filter(x=>x.status==='LIVE').length}),{status:200,headers});
   }catch{return new Response(JSON.stringify({error:'Could not reach the live football data provider.'}),{status:502,headers});}
 }
