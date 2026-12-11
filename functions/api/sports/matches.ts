@@ -5,7 +5,7 @@ export async function onRequestGet({request,env}) {
   const url=new URL(request.url),date=url.searchParams.get('date')||new Date().toISOString().slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return new Response(JSON.stringify({error:'date must use YYYY-MM-DD'}),{status:400,headers});
   try{
-    const statuses=['inprogress','notstarted'];
+    const statuses=['inprogress','notstarted','finished'];
     const responses=await Promise.all(statuses.map(status=>{
       const api=new URL('https://api.sportsrc.org/v3/');
       api.searchParams.set('type','matches');api.searchParams.set('sport','football');api.searchParams.set('status',status);api.searchParams.set('date',date);
@@ -18,7 +18,7 @@ export async function onRequestGet({request,env}) {
       const status=String(match.status||'').toLowerCase(),score=match.score||{};
       rows.push({id:String(match.id),competition:String(group.league?.name||'Football'),home:String(match.teams?.home?.name||''),away:String(match.teams?.away?.name||''),kickoff:Number(match.timestamp)?new Date(Number(match.timestamp)*1000).toISOString():null,status:/progress|live|playing/.test(status)?'LIVE':/finish|ended|complete/.test(status)?'FINISHED':'SCHEDULED',minute:match.minute??null,homeScore:typeof score.home==='number'?score.home:null,awayScore:typeof score.away==='number'?score.away:null});
     }
-    const unique=Array.from(new Map(rows.filter(x=>x.home&&x.away).map(x=>[x.id,x])).values()).sort((a,b)=>String(a.kickoff||'').localeCompare(String(b.kickoff||'')));
+    const unique=Array.from(new Map(rows.filter(x=>x.home&&x.away).map(x=>[x.id,x])).values()).sort((a,b)=>({LIVE:0,SCHEDULED:1,FINISHED:2}[a.status]-({LIVE:0,SCHEDULED:1,FINISHED:2}[b.status])||String(a.kickoff||'').localeCompare(String(b.kickoff||'')));
     return new Response(JSON.stringify({matches:unique,provider:'SportSRC',updatedAt:new Date().toISOString(),liveCount:unique.filter(x=>x.status==='LIVE').length}),{status:200,headers});
   }catch{return new Response(JSON.stringify({error:'Could not reach the live football data provider.'}),{status:502,headers});}
 }

@@ -3,6 +3,8 @@ import { dirname } from 'node:path';
 const root = new URL('../dist/', import.meta.url);
 const base = await readFile(new URL('index.html', root), 'utf8');
 const pages = [
+ {path:'world/cricket',title:'Cricket World | Pleziah',description:'Follow cricket stories, fan reactions and official match coverage on Pleziah.',canonical:'https://pleziah.top/world/cricket',heading:'Enter the Pleziah Cricket World'},
+ {path:'world/rugby',title:'Rugby World | Pleziah',description:'Follow rugby stories, fan reactions and official match coverage on Pleziah.',canonical:'https://pleziah.top/world/rugby',heading:'Enter the Pleziah Rugby World'},
  {path:'world/boxing',title:'Boxing World | Pleziah',description:'Boxing Shorts, fight-night fan reactions, comments and community predictions on Pleziah.',canonical:'https://pleziah.top/world/boxing',heading:'Enter the Pleziah Boxing World'},
  {path:'world/football',title:'Football World | Pleziah',description:'Live football fixtures, fan Shorts, matchday rooms and community predictions on Pleziah.',canonical:'https://pleziah.top/world/football',heading:'Enter the Pleziah Football World'},
  {path:'world/basketball',title:'Basketball World | Pleziah',description:'Basketball Shorts, fan reactions and courtside conversations on Pleziah.',canonical:'https://pleziah.top/world/basketball',heading:'Enter the Pleziah Basketball World'},
@@ -21,4 +23,4 @@ for (const page of pages) {
  await mkdir(dirname(output.pathname), {recursive:true});
  await writeFile(output, html, 'utf8');
 }
-console.log('Pleziah V5 world and SEO pages generated.');
+console.log('Pleziah V7 sport worlds and SEO pages generated.');
