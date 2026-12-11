@@ -53,3 +53,81 @@
 
 /* V10 launch polish: clear publishing states, accessible media and mobile feed rhythm. */
 .v7-shorts-compose input:focus-visible,.v5-comments input:focus-visible,.v5-chat-form input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}.v7-shorts-compose button:disabled{opacity:.6;cursor:wait}.v5-shorts article video{display:block;width:100%;max-height:640px;aspect-ratio:9/16;object-fit:contain;background:#140e11}.v5-shorts article>div{display:grid;gap:7px}.v5-shorts article>div>p{margin:0;overflow-wrap:anywhere}.v5-shorts article .v7-short-actions{margin-top:3px}.v5-empty p{margin-top:8px}.v5-notice{line-height:1.5}
+
+
+/* PLEZIAH V10 — Netflix-inspired cinematic sports identity */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+:root{font-family:Roboto,Arial,sans-serif;color:#f5f5f1;background:#141414;--wine:#e50914;--deep:#090909;--muted:#a3a3a3;--line:#333; color-scheme:dark}
+html,body,#root{background:#141414;color:#f5f5f1}
+body{font-family:Roboto,Arial,sans-serif;background:#141414}
+button,input{font-family:Roboto,Arial,sans-serif}
+a{color:inherit}
+.pleziah-v5{background:#141414;color:#f5f5f1;min-height:100vh}
+.v5-nav{height:66px;background:linear-gradient(180deg,#080808,#111);border:0;padding:0 max(22px,calc((100vw - 1320px)/2));box-shadow:0 5px 24px #0008}
+.v5-brand{color:#e50914;font-family:Roboto,Arial,sans-serif;font-size:22px;letter-spacing:1.4px}
+.v5-brand b{background:#e50914;border-radius:3px;width:31px;height:31px;color:#fff}
+.v5-nav nav{color:#e5e5e5;font-size:13px;font-weight:500;gap:25px}
+.v5-nav nav a:hover,.v5-footer a:hover{color:#fff}
+.v5-vip{background:#e50914;border-radius:3px;color:#fff}
+.v5-user{background:#333;color:#fff;border-radius:3px}
+.v5-main{max-width:1320px;padding:24px 26px 60px}
+.v5-hero{background:linear-gradient(90deg,#090909 0%,#171717 62%,#242424 100%);border-radius:4px;min-height:360px;padding:48px 44px}
+.v5-hero:after{content:'P';font-size:400px;color:#ffffff08}
+.v5-hero small,.v5-world-hero small,.v5-event-detail>small,.v5-room>small,.v5-vip-page>small{color:#e50914;letter-spacing:2.4px}
+.v5-hero h1{font-size:clamp(42px,6vw,76px);font-weight:900;letter-spacing:-2.7px;line-height:.96}
+.v5-hero h1 em{color:#e50914}
+.v5-hero p{color:#c7c7c7;font-size:14px}
+.v5-primary,.v5-secondary,.v5-outline{border-radius:3px;font-size:12px;padding:12px 17px}
+.v5-primary{background:#e50914;color:#fff}
+.v5-secondary,.v5-outline{background:#292929;border:1px solid #555;color:#fff}
+.v5-heading{margin:36px 0 15px}
+.v5-heading small{color:#e50914}
+.v5-heading h2{font-size:24px;letter-spacing:-.5px;color:#f5f5f1}
+.v5-heading>span,.v5-heading>a{color:#aaa}
+.v5-world-grid{gap:12px}
+.v5-world-card{border-radius:4px!important;min-height:205px;padding:18px;background:#242424!important;box-shadow:0 5px 18px #0005;transition:transform .2s,filter .2s}
+.v5-world-card:hover{transform:scale(1.025);filter:brightness(1.12);z-index:2}
+.v5-world-card:after{background:#fff0}
+.v5-world-card small{color:#ddd}
+.v5-world-card>b{font-size:22px}
+.v5-card-games i{background:#111b;border:1px solid #ffffff20;border-radius:2px}
+.v5-world-card strong{color:#fff}
+.v5-preview-grid>a{border-radius:4px;background:#222}
+.v5-match{background:#202020;border:1px solid #333;border-radius:4px;box-shadow:none}
+.v5-match-top small,.v5-poll-head{color:#aaa}
+.v5-teams strong,.v5-poll-options button b{color:#fff}
+.v5-poll{background:#333}.v5-poll i:first-child{background:#e50914}.v5-poll i:last-child{background:#777}
+.v5-poll-options button{background:#292929;border:1px solid #444;color:#eee;border-radius:3px}
+.v5-poll-options button.chosen{border-color:#e50914;background:#401719}
+.v5-match-foot{border-color:#383838}.v5-match-foot>a{color:#ff4b53}
+.v5-empty,.v5-world-empty,.v5-upload-row,.v5-comments,.v5-profile,.v5-vip-page{background:#202020;border:1px solid #333;border-radius:4px;color:#eee}
+.v5-empty{border-style:solid;color:#aaa}
+.v5-world-hero{border-radius:4px;background:#242424!important}
+.v5-event-detail,.v5-room{background:#202020;border:1px solid #333;border-radius:4px}
+.v5-event-detail>p,.v5-vip-page p,.v5-profile p{color:#bbb}
+.v5-vip-gate{background:#2a2a2a;border-radius:4px}
+.v5-chat{background:#151515}.v5-chat article{background:#292929}
+.v5-shorts article{background:#080808;border-radius:4px}
+.v5-comments{background:#202020;border:1px solid #333}
+.v5-chat-form input,.v5-comments input,.v5-auth input,.v7-shorts-compose input{background:#111;border:1px solid #444;border-radius:3px;color:#fff}
+.v5-notice{background:#3b1719;color:#fff;border-radius:3px}
+.v5-footer{border-color:#333;color:#999}.v5-footer a{color:#e50914}
+.v5-mobile{background:#111;border-color:#333}
+.v5-mobile a{color:#ddd}
+.v5-modal{background:#000d}.v5-auth{background:#202020;color:#fff;border-radius:4px}
+.v5-auth>small{color:#e50914}.v5-switch{color:#ff5158}
+.v5-watch-strip{background:#202020;border:1px solid #333;border-radius:4px}
+.v5-watch-strip>a{background:#333;color:#fff;border-radius:3px}
+.v7-fight-promo{position:relative;min-height:290px;justify-content:flex-end;overflow:hidden;padding:30px 34px;border-radius:4px;background:linear-gradient(90deg,#080808 0%,#1119 45%,#08080833),linear-gradient(0deg,#080808 0%,transparent 70%),url('/fury-joshua-faceoff.jpg') center 34%/cover no-repeat;box-shadow:0 12px 36px #0009}
+.v7-fight-promo>span{color:#ff777d;position:relative;z-index:1}
+.v7-fight-promo>strong{font-size:clamp(26px,4.5vw,48px);text-shadow:0 3px 14px #000;position:relative;z-index:1}
+.v7-fight-promo>strong i{color:#ff777d}
+.v7-fight-promo>small{color:#eee;position:relative;z-index:1}
+.v7-fight-promo>small b{background:#e50914;padding:10px 13px;border-radius:3px}
+.v7-fight-detail{background:linear-gradient(90deg,#080808d9,#171717b8),url('/fury-joshua-faceoff.jpg') center/cover no-repeat!important;border:1px solid #333!important;border-radius:4px!important;min-height:380px;padding:38px!important}
+.v7-fight-detail h1 em{color:#e50914}
+.v7-fight-card>div{background:#ffffff12;border:1px solid #ffffff22;border-radius:3px}
+.v7-fight-card small{color:#ff777d}
+.v7-watch-note{background:#111c;border:1px solid #555;border-radius:3px}
+.v7-shorts-compose{background:#202020;border:1px solid #333;border-radius:4px}
+@media(max-width:600px){.v5-main{padding:15px 13px 32px}.v5-nav{padding:0 14px}.v5-hero{padding:25px 20px;border-radius:4px;min-height:275px}.v5-hero h1{font-size:44px;letter-spacing:-1.8px}.v5-world-card{border-radius:4px!important}.v7-fight-promo{min-height:255px;padding:20px;background-position:52% center}.v7-fight-detail{padding:22px!important}.v5-mobile{border-radius:0}}
