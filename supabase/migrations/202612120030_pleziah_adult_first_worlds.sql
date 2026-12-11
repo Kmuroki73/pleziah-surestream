@@ -77,3 +77,15 @@ grant select on public.pleziah_live_sessions to anon,authenticated;
 drop policy if exists "Public can view published Pleziah lives" on public.pleziah_live_sessions;
 create policy "Public can view published Pleziah lives" on public.pleziah_live_sessions for select
   using (is_published=true and status in ('scheduled','live'));
+
+-- Trending feed ranks published Shorts by community upvotes, then recency.
+create or replace view public.pleziah_short_trending
+with (security_invoker = true)
+as
+select s.*,
+  count(r.id) filter (where r.reaction='upvote')::bigint as upvotes,
+  count(r.id) filter (where r.reaction='like')::bigint as likes
+from public.pleziah_shorts s
+left join public.pleziah_short_reactions r on r.short_id=s.id
+group by s.id;
+grant select on public.pleziah_short_trending to anon,authenticated;
