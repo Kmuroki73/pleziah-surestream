@@ -1,6 +1,4 @@
 import { BrowserRouter } from 'react-router-dom';
-import SportsApp from './pages/SportsApp';
-
-export default function App() {
-  return <BrowserRouter><SportsApp /></BrowserRouter>;
-}
+import SportsWorlds from './pages/SportsWorlds';
+import './pleziah-v5.css';
+export default function App(){return <BrowserRouter><SportsWorlds/></BrowserRouter>}
