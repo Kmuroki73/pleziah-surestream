@@ -1,10 +1,7 @@
-// Retire the previous SureStream service worker and clear its cached app shell.
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil((async()=>{
+// Retired SureStream cache: this worker intentionally does not intercept requests.
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
  const keys=await caches.keys();
  await Promise.all(keys.map(key=>caches.delete(key)));
  await self.clients.claim();
- await self.registration.unregister();
- const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
- clients.forEach(client=>client.navigate(client.url));
 })()));
