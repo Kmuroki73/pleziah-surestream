@@ -26,4 +26,4 @@ for (const page of pages) {
  await mkdir(dirname(output.pathname), {recursive:true});
  await writeFile(output, html, 'utf8');
 }
-console.log('Pleziah SEO event pages generated.');
+console.log('Pleziah V5 world and SEO pages generated.');
