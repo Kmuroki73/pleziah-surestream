@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [sports-launch-v1, v5-sports-worlds, v7-live-sports-home]
+    branches: [main, sports-launch-v1, v5-sports-worlds, v7-live-sports-home]
 jobs:
   build:
     runs-on: ubuntu-latest
