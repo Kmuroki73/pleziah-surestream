@@ -201,3 +201,24 @@ a{color:inherit}
 .v5-live-schedule{margin:20px 0 34px}.v5-live-schedule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.v5-live-schedule-grid a{display:flex;flex-direction:column;gap:8px;padding:16px;background:#141414;border:1px solid #303030;border-radius:14px;color:#fff;text-decoration:none}.v5-live-schedule-grid small{color:#e50914;font-weight:800}.v5-live-schedule-grid span,.v5-live-schedule-grid time{color:#aaa;font-size:13px}
 
 .v5-inline-comments{padding:12px 16px;border-top:1px solid #292929}.v5-inline-comments p{font-size:13px;color:#ccc}.v5-inline-comments form{display:flex;gap:8px}.v5-inline-comments input{min-width:0;flex:1;background:#1c1c1c;color:#fff;border:1px solid #333;border-radius:9px;padding:10px}.v5-inline-comments button{padding:9px 14px}
+
+/* V10 continuous adult feed and community feedback */
+.v10-feed-search{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:10px 0;position:sticky;top:66px;z-index:20;background:#141414}
+.v10-feed-search input{flex:1;min-width:0;background:#202020;border:1px solid #444;border-radius:3px;color:#fff;padding:14px 15px;font-size:13px}
+.v10-feed-search a{white-space:nowrap;color:#fff;background:#333;padding:13px 14px;border-radius:3px;font-size:10px;font-weight:800;text-decoration:none}
+.v5-adult-home-head{margin-bottom:14px}
+.v5-adult-feed{margin-top:0}
+.v10-adult-feed-card{margin-bottom:22px;scroll-margin-top:125px}
+.v10-adult-feed-card .v5-adult-feed-media{background:#050505}
+.v10-adult-feed-card .v5-adult-feed-media video,.v10-adult-feed-card .v5-adult-feed-media img{display:block;width:100%;max-height:78vh;min-height:260px;aspect-ratio:9/16;object-fit:contain;background:#050505}
+.v10-adult-feed-card .v5-adult-feed-copy{padding:13px 2px}
+.v10-adult-feed-card .v5-feed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.v10-adult-feed-card .v5-feed-actions button{background:#292929;border:1px solid #444;color:#fff;border-radius:3px;padding:9px 12px;font-size:11px}
+.v10-adult-feed-card .v5-feed-actions button:hover{border-color:#e50914}
+.v10-community-invite{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px;background:#202020;border:1px solid #333;margin:30px 0}
+.v10-community-invite small{color:#e50914;font-weight:900;letter-spacing:1.4px}
+.v10-community-invite h2{margin:8px 0;font-size:24px}
+.v10-community-invite p{margin:0;color:#aaa;font-size:12px}
+.v10-paywall{display:grid;gap:12px}
+.v10-paywall p{color:#bbb;line-height:1.5}
+@media(max-width:600px){.v10-feed-search{top:60px;margin:0 -13px;padding:9px 13px}.v10-feed-search input{padding:12px;font-size:11px}.v10-feed-search a{padding:12px 9px;font-size:9px}.v10-adult-feed-card .v5-adult-feed-media video,.v10-adult-feed-card .v5-adult-feed-media img{min-height:220px;max-height:72vh}.v10-community-invite{align-items:flex-start;flex-direction:column;padding:17px}.v10-community-invite h2{font-size:20px}}
