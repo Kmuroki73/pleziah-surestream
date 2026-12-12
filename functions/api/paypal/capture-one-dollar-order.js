@@ -1,0 +1,19 @@
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+async function paypalToken(env){const r=await fetch('https://api-m.paypal.com/v1/oauth2/token',{method:'POST',headers:{authorization:'Basic '+btoa(env.PAYPAL_CLIENT_ID+':'+env.PAYPAL_CLIENT_SECRET),'content-type':'application/x-www-form-urlencoded'},body:'grant_type=client_credentials'});const d=await r.json().catch(()=>null);if(!r.ok||!d?.access_token)throw new Error('PayPal authentication failed.');return d.access_token}
+export async function onRequestPost({request,env}){
+ try{
+  const required=['PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_SERVICE_ROLE_KEY'];
+  if(env.PAYPAL_ENV!=='live'||required.some(k=>!String(env[k]||'').trim()))return json({error:'PayPal Live and Supabase server settings are not configured.'},503);
+  const authorization=request.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))return json({error:'Sign in to verify payment.'},401);
+  const auth=await fetch(env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:env.SUPABASE_ANON_KEY,authorization}});if(!auth.ok)return json({error:'Your session has expired.'},401);
+  const user=await auth.json(),body=await request.json().catch(()=>({})),orderId=String(body.orderID||'').trim(),kind=body.kind==='feed_pass'?'feed_pass':'creator_dm',creatorId=String(body.creatorId||'').trim();
+  if(!/^[A-Z0-9-]{8,100}$/.test(orderId))return json({error:'Invalid PayPal order reference.'},400);
+  const access=await paypalToken(env),headers={authorization:'Bearer '+access};let r=await fetch('https://api-m.paypal.com/v2/checkout/orders/'+encodeURIComponent(orderId),{headers}),order=await r.json().catch(()=>null);if(!r.ok)throw new Error('Could not retrieve the PayPal order.');
+  if(order.status==='APPROVED'){r=await fetch('https://api-m.paypal.com/v2/checkout/orders/'+encodeURIComponent(orderId)+'/capture',{method:'POST',headers:{...headers,'content-type':'application/json','PayPal-Request-Id':'capture-'+orderId}});order=await r.json().catch(()=>null);if(!r.ok&&r.status!==422)throw new Error(order?.message||'PayPal capture failed.');if(r.status===422){r=await fetch('https://api-m.paypal.com/v2/checkout/orders/'+encodeURIComponent(orderId),{headers});order=await r.json().catch(()=>null);if(!r.ok)throw new Error('Could not verify capture.');}}
+  const unit=order.purchase_units?.[0],capture=unit?.payments?.captures?.[0],expected='PLEZIAH-'+kind.toUpperCase();
+  if(order.status!=='COMPLETED'||capture?.status!=='COMPLETED'||unit?.reference_id!==expected||unit?.custom_id!==user.id||unit?.amount?.currency_code!=='USD'||Number(unit?.amount?.value)!==1||capture?.amount?.currency_code!=='USD'||Number(capture?.amount?.value)!==1||String(unit?.payee?.email_address||'').toLowerCase()!=='owenroki73@gmail.com')return json({error:'The PayPal transaction did not match this $1 Pleziah purchase.'},400);
+  const saved=await fetch(env.SUPABASE_URL+'/rest/v1/pleziah_dm_payments?on_conflict=paypal_order_id',{method:'POST',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json',prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:user.id,creator_id:kind==='creator_dm'?creatorId:null,product_type:kind,paypal_order_id:orderId,paypal_capture_id:capture.id,amount:1,currency:'USD',recipient_email:'owenroki73@gmail.com',status:'COMPLETED'})});
+  if(!saved.ok)throw new Error('Payment verified, but recording access failed. Contact support.');
+  return json({ok:true,status:'COMPLETED',paid:true,kind,creatorId});
+ }catch(e){console.error('Pleziah $1 PayPal capture failed',e);return json({error:e.message||'Could not verify payment.'},400)}
+}
