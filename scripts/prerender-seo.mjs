@@ -8,9 +8,11 @@ const pages = [
  {path:'world/boxing',title:'Boxing World | Pleziah',description:'Boxing Shorts, fight-night fan reactions, comments and community predictions on Pleziah.',canonical:'https://pleziah.top/world/boxing',heading:'Enter the Pleziah Boxing World'},
  {path:'world/football',title:'Football World | Pleziah',description:'Live football fixtures, fan Shorts, matchday rooms and community predictions on Pleziah.',canonical:'https://pleziah.top/world/football',heading:'Enter the Pleziah Football World'},
  {path:'world/basketball',title:'Basketball World | Pleziah',description:'Basketball Shorts, fan reactions and courtside conversations on Pleziah.',canonical:'https://pleziah.top/world/basketball',heading:'Enter the Pleziah Basketball World'},
+ {path:'world/tennis',title:'Tennis World | Pleziah',description:'Follow tennis stories, matchday conversations and fan reactions across the global game on Pleziah.',canonical:'https://pleziah.top/world/tennis',heading:'Enter the Pleziah Tennis World'},
+ {path:'world/motorsport',title:'Motorsport World | Pleziah',description:'Follow motorsport stories, race-weekend conversations and fan reactions on Pleziah.',canonical:'https://pleziah.top/world/motorsport',heading:'Enter the Pleziah Motorsport World'},
  {path:'world/mma',title:'MMA World | Pleziah',description:'MMA fight-week Shorts, fan reactions and live conversations on Pleziah.',canonical:'https://pleziah.top/world/mma',heading:'Enter the Pleziah MMA World'},
  {path:'shorts',title:'Pleziah Sports Shorts | Fan Reactions',description:'Watch and share sports Shorts, authorised highlights and fan reaction videos on Pleziah.',canonical:'https://pleziah.top/shorts',heading:'Sports Shorts and fan reactions'},
- {path:'vip',title:'Pleziah VIP | Live Sports Intelligence',description:'Unlock verified live match statistics and deeper sports insights with Pleziah VIP.',canonical:'https://pleziah.top/vip',heading:'Pleziah VIP'}
+ {path:'vip',title:'Pleziah Community | Free Sports & Creator Videos',description:'Explore Pleziah sports worlds, creator videos, fan Shorts and community conversations. Free to join.',canonical:'https://pleziah.top/vip',heading:'Pleziah VIP'}
 ];
 for (const page of pages) {
  let html = base.replace(/<title>.*?<\/title>/s, '<title>'+page.title+'</title>');
