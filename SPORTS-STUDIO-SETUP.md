@@ -3,7 +3,7 @@
 The isolated /sports/studio workflow does not change the adult feed.
 
 ## Free services and limits
-- YouTube Data API v3 is free within Google Cloud project quota. Public trends use an API key; uploads require OAuth.
+- YouTube Data API v3 is free within Google Cloud project quota.\n- Google Trends Trending Now RSS is a free, no-key feed by country; it supplies search spikes and related news, not historical keyword analytics. Public trends use an API key; uploads require OAuth.
 - Creatomate offers 50 trial credits without a card, not a renewable free monthly allowance. Free output may be preview-only. Confirm current commercial-use and output terms before publishing.
 - Cloudflare Pages Functions and the existing Supabase project are used for server logic and encrypted token storage; free-plan limits apply.
 - No X/TikTok scraping or downloading. Treat posts as trend signals and use only footage you own, license or have permission to use.
