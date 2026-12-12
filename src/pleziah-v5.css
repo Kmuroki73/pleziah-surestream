@@ -222,3 +222,50 @@ a{color:inherit}
 .v10-paywall{display:grid;gap:12px}
 .v10-paywall p{color:#bbb;line-height:1.5}
 @media(max-width:600px){.v10-feed-search{top:60px;margin:0 -13px;padding:9px 13px}.v10-feed-search input{padding:12px;font-size:11px}.v10-feed-search a{padding:12px 9px;font-size:9px}.v10-adult-feed-card .v5-adult-feed-media video,.v10-adult-feed-card .v5-adult-feed-media img{min-height:220px;max-height:72vh}.v10-community-invite{align-items:flex-start;flex-direction:column;padding:17px}.v10-community-invite h2{font-size:20px}}
+
+
+/* PLEZIAH FREE SHORTS FEED — full-height portrait, snap one video at a time. */
+.pleziah-v5:has(.v5-short-home){height:100dvh;overflow:hidden}
+.pleziah-v5:has(.v5-short-home) .v5-nav{position:relative;z-index:40;height:58px}
+.v5-short-home{height:calc(100dvh - 58px);max-width:none;width:100%;padding:0!important;margin:0!important;display:flex;flex-direction:column;overflow:hidden}
+.v5-short-home .v10-feed-search{position:relative;top:auto;z-index:30;flex:0 0 54px;height:54px;margin:0;padding:7px 14px;background:#101010;border-bottom:1px solid #252525}
+.v5-short-home .v10-feed-search input{height:40px;padding:0 13px;border-radius:22px;background:#222;border:0}
+.v5-short-home .v10-feed-search a{padding:11px 15px;border-radius:20px}
+.v10-portrait-feed{position:relative;flex:1;min-height:0;width:100%;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;background:#050505}
+.v10-portrait-feed::-webkit-scrollbar{display:none}
+.v10-portrait-card{position:relative;width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden;isolation:isolate;scroll-snap-align:start;scroll-snap-stop:always;background:#050505}
+.v10-portrait-media{position:absolute;inset:0;background:#050505}
+.v10-portrait-media video{display:block;width:100%;height:100%;object-fit:cover;background:#050505}
+.v10-portrait-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0008 0%,transparent 20%,transparent 54%,#000b 100%)}
+.v10-portrait-top{position:absolute;z-index:2;top:14px;left:15px;right:15px;display:flex;justify-content:space-between;gap:10px;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.2px;text-shadow:0 1px 5px #000}
+.v10-portrait-actions{position:absolute;z-index:3;right:12px;bottom:108px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.v10-portrait-actions button{display:grid;justify-items:center;gap:4px;border:0;background:transparent;color:#fff;font-size:29px;font-weight:900;text-shadow:0 2px 7px #000;padding:3px;cursor:pointer}
+.v10-portrait-actions button svg{width:27px;height:27px;stroke-width:2.4}
+.v10-portrait-actions button small{font-size:10px;font-weight:700;letter-spacing:0;text-shadow:0 1px 5px #000}
+.v10-portrait-copy{position:absolute;z-index:3;left:16px;right:76px;bottom:22px;color:#fff;text-shadow:0 1px 5px #000}
+.v10-portrait-copy>b{font-size:15px;font-weight:900}
+.v10-portrait-copy p{margin:7px 0 8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.v10-portrait-tags{display:flex;flex-wrap:wrap;gap:7px}
+.v10-portrait-tags span{font-size:11px;font-weight:700;color:#fff}
+.v10-portrait-comments{position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:52%;overflow:auto;padding:18px 16px 22px;background:#101010f5;border-radius:18px 18px 0 0;color:#fff}
+.v10-portrait-comments>button{float:right;border:0;background:transparent;color:#fff}
+.v10-portrait-comments p{font-size:12px;line-height:1.4}
+.v10-portrait-comments form{display:flex;gap:8px;margin-top:12px}
+.v10-portrait-comments input{flex:1;min-width:0;padding:11px;border-radius:22px;border:1px solid #555;background:#222;color:#fff}
+.v10-feed-empty{height:100%;display:grid;align-content:center;justify-items:center;padding:30px;text-align:center;color:#fff;background:#111}
+.v10-feed-empty p{max-width:440px;color:#aaa;line-height:1.6}
+.pleziah-v5:has(.v5-short-home) .v5-footer,.pleziah-v5:has(.v5-short-home) .v5-mobile{display:none!important}
+@media(min-width:760px){
+ .v5-short-home .v10-feed-search{padding-left:max(18px,calc((100vw - 560px)/2));padding-right:max(18px,calc((100vw - 560px)/2))}
+ .v10-portrait-card{max-width:560px;margin:0 auto}
+ .v10-portrait-media video{object-fit:contain}
+}
+@media(max-width:600px){
+ .pleziah-v5:has(.v5-short-home) .v5-nav{height:52px;padding:0 14px}
+ .v5-short-home{height:calc(100dvh - 52px)}
+ .v5-short-home .v10-feed-search{flex-basis:48px;height:48px;padding:5px 10px}
+ .v5-short-home .v10-feed-search input{height:36px;font-size:11px}
+ .v5-short-home .v10-feed-search a{font-size:9px;padding:10px 12px}
+ .v10-portrait-actions{bottom:102px;right:9px;gap:17px}
+ .v10-portrait-copy{left:13px;bottom:17px;right:67px}
+}
