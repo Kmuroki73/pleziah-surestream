@@ -269,3 +269,6 @@ a{color:inherit}
  .v10-portrait-actions{bottom:102px;right:9px;gap:17px}
  .v10-portrait-copy{left:13px;bottom:17px;right:67px}
 }
+
+.v10-feed-search .v10-feed-shuffle{white-space:nowrap;color:#fff;background:#292929;border:1px solid #555;padding:13px 14px;border-radius:3px;font-size:10px;font-weight:800;cursor:pointer}
+.v10-feed-search .v10-feed-shuffle:hover{background:#3a3a3a;border-color:#888}
