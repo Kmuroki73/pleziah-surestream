@@ -2,7 +2,7 @@
 create table if not exists public.pleziah_dm_payments (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
- creator_id uuid references public.pleziah_creators(id) on delete set null,
+ creator_id uuid,
  product_type text not null check (product_type in ('creator_dm','feed_pass')),
  paypal_order_id text not null unique,
  paypal_capture_id text not null,
