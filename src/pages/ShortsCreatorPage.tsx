@@ -26,7 +26,7 @@ export default function ShortsCreatorPage(){
    const path=user.id+'/'+Date.now()+'.webm';const {error:uploadError}=await supabase.storage.from('pleziah-shorts').upload(path,blob,{contentType:'video/webm',upsert:false});if(uploadError)throw uploadError;
    const url=supabase.storage.from('pleziah-shorts').getPublicUrl(path).data.publicUrl;
    const hashtags=tags.split(/[ ,]+/).map(x=>x.replace(/^#/,'').trim().toLowerCase()).filter(Boolean).slice(0,12);
-   const {error:insertError}=await supabase.from('pleziah_shorts').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Creator',video_url:url,caption:caption.trim(),world:'adult',media_type:'video',publication_status:'pending_review',hashtags});
+   const {error:insertError}=await supabase.from('pleziah_shorts').insert({user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Creator',video_url:url,caption:caption.trim(),world:'adult',media_type:'video',publication_status:'pending_review',hashtags,source_rights_confirmed:true});
    if(insertError)throw insertError;setMessage('Short created and submitted for review. Once approved, it will appear in the feed automatically.');
   }catch(e){setMessage(e instanceof Error?e.message:'Could not create this Short.')}finally{setBusy(false)}
  }
