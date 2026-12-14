@@ -17,8 +17,8 @@ type Short={id:string;video_url:string;caption:string;world:'adult'|'sports';pub
 const money=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(Number(n||0));
 const slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const date=(s:string)=>new Date(s).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
-const PLEZIAH_URL=String(import.meta.env.VITE_SUPABASE_URL||'');
-const PLEZIAH_ANON_KEY=String(import.meta.env.VITE_SUPABASE_ANON_KEY||'');
+const PLEZIAH_URL=supabase?.supabaseUrl||'';
+const PLEZIAH_ANON_KEY=supabase?.supabaseKey||'';
 
 async function publishShortToYourWorld(adminClient:NonNullable<typeof supabase>,shortId:string,title:string,videoUrl:string,sport:string){
  const {data:{session:activeSession}}=await adminClient.auth.getSession();
