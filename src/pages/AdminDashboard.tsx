@@ -93,14 +93,14 @@ export default function AdminDashboard(){
     const ins=await supabase.from('pleziah_shorts').insert({id,user_id:user.id,display_name:user.user_metadata?.display_name||user.email?.split('@')[0]||'Pleziah Admin',video_url:videoUrl,caption,event_slug:slugify(videoSport),world:videoWorld,media_type:'video',publication_status:'published',hashtags:[videoSport.toLowerCase()],source_rights_confirmed:true});
     if(ins.error)throw ins.error;
    }
-   let ywMessage='';
+   let ywMessage='',publishNote='';
    if(videoTarget==='yourworld'||videoTarget==='both'){
     setUploadStage('Publishing to YourWorld…');setUploadProgress(96);
     try{await publishShortToYourWorld(supabase,id,videoTitle.trim()||videoSport,videoUrl,videoSport);ywMessage=' and YourWorld';}
-    catch(err){const message=err instanceof Error?err.message:'YourWorld did not confirm the post.';if(videoTarget==='yourworld')throw new Error(message);ywMessage=' on Pleziah; YourWorld still needs attention: '+message;}
+    catch(err){const message=err instanceof Error?err.message:'YourWorld did not confirm the post.';if(videoTarget==='yourworld')throw new Error(message);publishNote='Video published on Pleziah, but YourWorld did not confirm the cross-post: '+message;}
    }
    setUploadProgress(100);setUploadStage('Published');
-   setNotice(videoTarget==='both'&&ywMessage.startsWith(' on Pleziah;')?'Video published on Pleziah. '+ywMessage.slice(15):`Video successfully published to ${videoTarget==='both'?'Pleziah'+ywMessage:videoTarget==='pleziah'?'Pleziah':'YourWorld'}.`);
+   setNotice(publishNote||`Video successfully published to ${videoTarget==='both'?'Pleziah'+ywMessage:videoTarget==='pleziah'?'Pleziah':'YourWorld'}.`);
    setVideoFile(null);setVideoTitle('');setVideoCaption('');setRightsConfirmed(false);setUploadStage('');
    await load();
   }catch(err){setError(err instanceof Error?err.message:'Unable to publish this video.');}
