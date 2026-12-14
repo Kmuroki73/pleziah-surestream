@@ -842,14 +842,14 @@ create index if not exists pleziah_predictions_event_idx on public.pleziah_predi
 create or replace function public.pleziah_event_vote_summary(p_event_id text)
 returns table(home_votes bigint, away_votes bigint, my_vote text)
 language sql stable security definer set search_path=public
-as $
+as $$
   select
     count(*) filter (where choice='home'),
     count(*) filter (where choice='away'),
     (select p.choice from public.pleziah_predictions p where p.event_id=p_event_id and p.user_id=auth.uid() limit 1)
   from public.pleziah_predictions
   where event_id=p_event_id;
-$;
+$$;
 revoke all on function public.pleziah_event_vote_summary(text) from public;
 grant execute on function public.pleziah_event_vote_summary(text) to anon, authenticated;
 
