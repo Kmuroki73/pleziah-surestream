@@ -3,6 +3,7 @@ import {BookOpen,LayoutDashboard,CreditCard,Users,Video,Settings,LogOut,Upload,R
 import {supabase} from '@/lib/supabase';
 import './AdminDashboard.css';
 import './AdminDashboard.v36.css';
+import './AdminDashboard.studio.css';
 
 type Book={id:string;title:string;author:string;description:string;category:string;price:number;is_published:boolean;expires_at:string|null;created_at:string;content_path:string;cover_path:string|null};
 type Payment={id:string;order_id:string;customer_id:string;product_type:string;product_name:string;amount:number;currency:string;method:string;transaction_reference:string|null;status:string;created_at:string};
