@@ -38,6 +38,9 @@ async function resolvePublicConfig() {
 // public-config request before mounting, avoiding a false "not configured" state.
 const config = await resolvePublicConfig();
 
+export const publicSupabaseUrl = config?.url || '';
+export const publicSupabaseAnonKey = config?.anonKey || '';
+
 export const supabase: SupabaseClient | null = config
   ? createClient(config.url, config.anonKey)
   : null;
