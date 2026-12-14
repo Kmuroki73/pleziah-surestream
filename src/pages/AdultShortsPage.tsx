@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Bookmark, ExternalLink, Radio, RefreshCw, Share2, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import './AdultShortsPage.css';
@@ -29,11 +29,12 @@ const tagsOf = (v:ApiVideo) => [...values(v.tags),...values(v.categories)];
 const playerOf = (v:ApiVideo) => v.embed?.url || v.embed_url || v.player_url || '';
 const titleOf = (v:ApiVideo) => v.title || 'Featured video';
 export default function AdultShortsPage(){
+ const [searchParams]=useSearchParams();
  const [videos,setVideos]=useState<ApiVideo[]>([]);
  const [shorts,setShorts]=useState<ShortRow[]>([]);
  const [query,setQuery]=useState('');
  const [activeTag,setActiveTag]=useState('');
- const [mode,setMode]=useState<FeedMode>('for-you');
+ const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState('');
  const [preferences,setPreferences]=useState<string[]>([]);
