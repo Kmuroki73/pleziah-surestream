@@ -1,1 +1,5 @@
+/dash /index.html 200
+/dash/* /index.html 200
+/central-admin /index.html 200
+/central-admin/* /index.html 200
 /* /index.html 200
