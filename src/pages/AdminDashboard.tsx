@@ -41,7 +41,7 @@ export default function AdminDashboard(){
  const [videoFile,setVideoFile]=useState<File|null>(null),[videoPreview,setVideoPreview]=useState(''),[videoTitle,setVideoTitle]=useState(''),[videoCaption,setVideoCaption]=useState(''),[videoSport,setVideoSport]=useState('Football'),[videoWorld,setVideoWorld]=useState<'sports'|'adult'>('sports'),[videoTarget,setVideoTarget]=useState<'pleziah'|'yourworld'|'both'>('both'),[rightsConfirmed,setRightsConfirmed]=useState(false),[videoBusy,setVideoBusy]=useState(false),[uploadProgress,setUploadProgress]=useState(0),[uploadStage,setUploadStage]=useState('');
 
  const load=useCallback(async()=>{if(!supabase)return;setBusy(true);setError('');
-  const [b,p,c,o,k]=await Promise.all([
+  const [b,p,c,o,k,v]=await Promise.all([
    supabase.from('elibrary_books').select('*').order('created_at',{ascending:false}),
    supabase.from('platform_payments').select('*').order('created_at',{ascending:false}).limit(200),
    supabase.rpc('admin_list_pleziah_creators'),
