@@ -1512,3 +1512,46 @@ grant select on public.pleziah_live_sessions,public.pleziah_short_trending to an
 
 -- All admin functions continue to require membership in pleziah_admins.
 -- No public write access is granted to payment verification or premium media paths.
+
+
+-- ============================================================================
+-- SECURITY HARDENING FOR FRESH INSTALL
+-- Remove permissive legacy Shorts policies from earlier app versions. The final
+-- model is: visitors see published Shorts; creators submit rights-confirmed items
+-- into moderation; only admins can publish/reject.
+-- ============================================================================
+drop policy if exists "Anyone can read Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Signed-in fans can post Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Public can view Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Members can upload own Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Members can submit own Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Public can view published Pleziah shorts" on public.pleziah_shorts;
+drop policy if exists "Owners can view own Pleziah shorts" on public.pleziah_shorts;
+create policy "Public can view published Pleziah shorts"
+ on public.pleziah_shorts for select to anon,authenticated
+ using(publication_status='published');
+create policy "Owners can view own Pleziah shorts"
+ on public.pleziah_shorts for select to authenticated
+ using(auth.uid()=user_id);
+create policy "Members can submit own Pleziah shorts"
+ on public.pleziah_shorts for insert to authenticated
+ with check(auth.uid()=user_id and publication_status='pending_review' and source_rights_confirmed=true);
+grant select on public.pleziah_shorts to anon,authenticated;
+grant insert,delete on public.pleziah_shorts to authenticated;
+
+-- Order creation must never let a browser mark its own order as paid.
+drop policy if exists "Customers create own orders" on public.platform_orders;
+create policy "Customers create own pending orders"
+ on public.platform_orders for insert to authenticated
+ with check(customer_id=auth.uid() and status='pending');
+
+-- Creator live-session listings are public only when published; owner moderation
+-- remains behind the same server-verified admin registry.
+drop policy if exists "Admins manage Pleziah live sessions" on public.pleziah_live_sessions;
+create policy "Admins manage Pleziah live sessions"
+ on public.pleziah_live_sessions for all to authenticated
+ using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+
+-- Reassert the owner-only admin registry. RLS intentionally has no self-service
+-- insert policy: users cannot promote themselves from the browser.
+alter table public.pleziah_admins enable row level security;
