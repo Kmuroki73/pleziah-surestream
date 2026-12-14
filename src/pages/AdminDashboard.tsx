@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {BookOpen,LayoutDashboard,CreditCard,Users,Video,Settings,LogOut,Upload,RefreshCw,ShieldCheck,Clock3,CheckCircle2,XCircle,Plus,ExternalLink,Package,Code2,ShoppingBag,Search,Save,Pencil,Archive} from 'lucide-react';
-import {supabase} from '@/lib/supabase';
+import {supabase,publicSupabaseUrl,publicSupabaseAnonKey} from '@/lib/supabase';
 import './AdminDashboard.css';
 import './AdminDashboard.v36.css';
 import './AdminDashboard.studio.css';
@@ -17,8 +17,8 @@ type Short={id:string;video_url:string;caption:string;world:'adult'|'sports';pub
 const money=(n:number)=>new Intl.NumberFormat('en-KE',{style:'currency',currency:'KES',maximumFractionDigits:0}).format(Number(n||0));
 const slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const date=(s:string)=>new Date(s).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
-const PLEZIAH_URL=supabase?.supabaseUrl||'';
-const PLEZIAH_ANON_KEY=supabase?.supabaseKey||'';
+const PLEZIAH_URL=publicSupabaseUrl;
+const PLEZIAH_ANON_KEY=publicSupabaseAnonKey;
 
 async function publishShortToYourWorld(adminClient:NonNullable<typeof supabase>,shortId:string,title:string,videoUrl:string,sport:string){
  const {data:{session:activeSession}}=await adminClient.auth.getSession();
