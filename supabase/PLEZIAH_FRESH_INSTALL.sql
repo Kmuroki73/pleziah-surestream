@@ -927,3 +927,588 @@ begin
   end if;
 end $$;
 
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120007_pleziah_v7_media.sql
+-- ============================================================================
+
+-- Pleziah V7: allow fan-uploaded image and video stories.
+alter table public.pleziah_shorts
+  add column if not exists media_type text not null default 'video'
+  check (media_type in ('video','image'));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values(
+ 'pleziah-shorts','pleziah-shorts',true,104857600,
+ array['video/mp4','video/webm','video/quicktime','video/x-m4v','image/jpeg','image/png','image/webp','image/gif']
+)
+on conflict(id) do update
+set public=true,
+    file_size_limit=104857600,
+    allowed_mime_types=excluded.allowed_mime_types;
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120010_pleziah_v10_launch.sql
+-- ============================================================================
+
+-- Pleziah V10 final launch migration: make the public Shorts media bucket consistent.
+-- Safe to run more than once. Requires the V5 Pleziah tables to exist.
+alter table public.pleziah_shorts
+  add column if not exists media_type text not null default 'video'
+  check (media_type in ('video','image'));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'pleziah-shorts',
+  'pleziah-shorts',
+  true,
+  104857600,
+  array[
+    'image/jpeg','image/png','image/webp','image/gif',
+    'video/mp4','video/webm','video/quicktime','video/x-m4v'
+  ]
+)
+on conflict (id) do update
+set public=true,
+    file_size_limit=excluded.file_size_limit,
+    allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Public can view Pleziah short files" on storage.objects;
+create policy "Public can view Pleziah short files"
+  on storage.objects for select
+  using (bucket_id='pleziah-shorts');
+
+drop policy if exists "Members can upload Pleziah short files" on storage.objects;
+create policy "Members can upload Pleziah short files"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id='pleziah-shorts'
+    and (storage.foldername(name))[1]=auth.uid()::text
+  );
+
+drop policy if exists "Members can delete own Pleziah short files" on storage.objects;
+create policy "Members can delete own Pleziah short files"
+  on storage.objects for delete to authenticated
+  using (
+    bucket_id='pleziah-shorts'
+    and (storage.foldername(name))[1]=auth.uid()::text
+  );
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120015_pleziah_shorts_adult_catalogue.sql
+-- ============================================================================
+
+-- Pleziah Shorts and adult catalogue launch repair.
+-- Idempotent: safe to apply after the earlier V5/V7/V10 migrations.
+
+alter table public.pleziah_shorts
+  add column if not exists media_type text not null default 'video'
+  check (media_type in ('video','image'));
+
+grant select on public.pleziah_shorts, public.pleziah_short_comments to anon, authenticated;
+grant insert on public.pleziah_shorts, public.pleziah_short_comments to authenticated;
+grant delete on public.pleziah_shorts to authenticated;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values (
+  'pleziah-shorts','pleziah-shorts',true,104857600,
+  array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','video/x-m4v']
+)
+on conflict(id) do update set
+  public=true,
+  file_size_limit=104857600,
+  allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Public can view Pleziah short files" on storage.objects;
+create policy "Public can view Pleziah short files"
+  on storage.objects for select using (bucket_id='pleziah-shorts');
+drop policy if exists "Members can upload Pleziah short files" on storage.objects;
+create policy "Members can upload Pleziah short files"
+  on storage.objects for insert to authenticated
+  with check (bucket_id='pleziah-shorts' and (storage.foldername(name))[1]=(select auth.uid())::text);
+drop policy if exists "Members can delete own Pleziah short files" on storage.objects;
+create policy "Members can delete own Pleziah short files"
+  on storage.objects for delete to authenticated
+  using (bucket_id='pleziah-shorts' and (storage.foldername(name))[1]=(select auth.uid())::text);
+
+-- Public adult pages may only enumerate approved, published profiles/media.
+grant select on public.pleziah_creators, public.pleziah_media to anon, authenticated;
+grant execute on function public.public_pleziah_preview_paths(uuid) to anon, authenticated;
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120030_pleziah_adult_first_worlds.sql
+-- ============================================================================
+
+-- Pleziah adult-first / sports-separated content lanes.
+alter table public.pleziah_shorts
+  add column if not exists world text not null default 'sports';
+alter table public.pleziah_shorts
+  drop constraint if exists pleziah_shorts_world_check;
+alter table public.pleziah_shorts
+  add constraint pleziah_shorts_world_check check (world in ('adult','sports'));
+
+-- Public, pseudonymous reactions so visitors can like/upvote without accounts.
+create table if not exists public.pleziah_short_reactions (
+  id uuid primary key default gen_random_uuid(),
+  short_id uuid not null references public.pleziah_shorts(id) on delete cascade,
+  visitor_id text not null,
+  reaction text not null check (reaction in ('like','upvote')),
+  created_at timestamptz not null default now(),
+  unique(short_id,visitor_id,reaction)
+);
+alter table public.pleziah_short_reactions enable row level security;
+grant select,insert on public.pleziah_short_reactions to anon,authenticated;
+drop policy if exists "Public can read Pleziah reactions" on public.pleziah_short_reactions;
+create policy "Public can read Pleziah reactions" on public.pleziah_short_reactions for select using (true);
+drop policy if exists "Visitors can react to Pleziah shorts" on public.pleziah_short_reactions;
+create policy "Visitors can react to Pleziah shorts" on public.pleziah_short_reactions for insert to anon,authenticated with check (visitor_id <> '' and length(visitor_id) <= 100);
+
+-- Scheduled creator lives are visible publicly only after creator/admin publishing.
+create table if not exists public.pleziah_live_sessions (
+  id uuid primary key default gen_random_uuid(),
+  world text not null default 'adult' check (world in ('adult','sports')),
+  title text not null,
+  category text not null default 'creator-session',
+  host_name text not null,
+  creator_id uuid references public.pleziah_creators(id) on delete set null,
+  starts_at timestamptz not null,
+  status text not null default 'scheduled' check (status in ('draft','scheduled','live','ended')),
+  is_published boolean not null default false,
+  preview_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.pleziah_live_sessions enable row level security;
+grant select on public.pleziah_live_sessions to anon,authenticated;
+drop policy if exists "Public can view published Pleziah lives" on public.pleziah_live_sessions;
+create policy "Public can view published Pleziah lives" on public.pleziah_live_sessions for select using (is_published=true and status in ('scheduled','live'));
+
+-- Anonymous visitor reactions power likes and upvotes without forcing registration.
+create table if not exists public.pleziah_short_reactions (
+  id uuid primary key default gen_random_uuid(),
+  short_id uuid not null references public.pleziah_shorts(id) on delete cascade,
+  visitor_id text not null check (length(visitor_id) between 1 and 100),
+  reaction text not null check (reaction in ('like','upvote')),
+  created_at timestamptz not null default now(),
+  unique(short_id,visitor_id,reaction)
+);
+alter table public.pleziah_short_reactions enable row level security;
+grant select,insert on public.pleziah_short_reactions to anon,authenticated;
+drop policy if exists "Public can read Pleziah reactions" on public.pleziah_short_reactions;
+create policy "Public can read Pleziah reactions" on public.pleziah_short_reactions for select using (true);
+drop policy if exists "Visitors can react to Pleziah shorts" on public.pleziah_short_reactions;
+create policy "Visitors can react to Pleziah shorts" on public.pleziah_short_reactions for insert to anon,authenticated
+  with check (visitor_id <> '' and length(visitor_id) <= 100);
+
+-- Scheduled live sessions are visible only after they are published.
+create table if not exists public.pleziah_live_sessions (
+  id uuid primary key default gen_random_uuid(),
+  world text not null default 'adult' check (world in ('adult','sports')),
+  title text not null,
+  category text not null default 'creator-session',
+  host_name text not null,
+  creator_id uuid references public.pleziah_creators(id) on delete set null,
+  starts_at timestamptz not null,
+  status text not null default 'scheduled' check (status in ('draft','scheduled','live','ended')),
+  is_published boolean not null default false,
+  preview_url text,
+  created_at timestamptz not null default now()
+);
+alter table public.pleziah_live_sessions enable row level security;
+grant select on public.pleziah_live_sessions to anon,authenticated;
+drop policy if exists "Public can view published Pleziah lives" on public.pleziah_live_sessions;
+create policy "Public can view published Pleziah lives" on public.pleziah_live_sessions for select
+  using (is_published=true and status in ('scheduled','live'));
+
+-- Trending feed ranks published Shorts by community upvotes, then recency.
+create or replace view public.pleziah_short_trending
+with (security_invoker = true)
+as
+select s.*,
+  count(r.id) filter (where r.reaction='upvote')::bigint as upvotes,
+  count(r.id) filter (where r.reaction='like')::bigint as likes
+from public.pleziah_shorts s
+left join public.pleziah_short_reactions r on r.short_id=s.id
+group by s.id;
+grant select on public.pleziah_short_trending to anon,authenticated;
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120040_pleziah_bundled_comments.sql
+-- ============================================================================
+
+-- Public, free comments for the 30 bundled Pleziah clips.
+create table if not exists public.pleziah_bundled_video_comments (
+  id uuid primary key default gen_random_uuid(),
+  video_key text not null check (char_length(video_key) between 1 and 120),
+  visitor_id text not null check (char_length(visitor_id) between 1 and 100),
+  display_name text not null default 'Guest' check (char_length(display_name) between 1 and 40),
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists pleziah_bundled_video_comments_idx
+  on public.pleziah_bundled_video_comments(video_key, created_at desc);
+alter table public.pleziah_bundled_video_comments enable row level security;
+grant select, insert on public.pleziah_bundled_video_comments to anon, authenticated;
+drop policy if exists "Anyone can read bundled video comments" on public.pleziah_bundled_video_comments;
+create policy "Anyone can read bundled video comments"
+  on public.pleziah_bundled_video_comments for select to anon, authenticated using (true);
+drop policy if exists "Visitors can post bundled video comments" on public.pleziah_bundled_video_comments;
+create policy "Visitors can post bundled video comments"
+  on public.pleziah_bundled_video_comments for insert to anon, authenticated
+  with check (
+    char_length(video_key) between 1 and 120
+    and char_length(visitor_id) between 1 and 100
+    and char_length(display_name) between 1 and 40
+    and char_length(body) between 1 and 500
+  );
+
+create or replace function public.limit_pleziah_bundled_comment_rate()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if (
+    select count(*) from public.pleziah_bundled_video_comments
+    where visitor_id = new.visitor_id
+      and created_at > now() - interval '60 seconds'
+  ) >= 5 then
+    raise exception 'Please wait before posting another comment.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists pleziah_bundled_comment_rate on public.pleziah_bundled_video_comments;
+create trigger pleziah_bundled_comment_rate
+  before insert on public.pleziah_bundled_video_comments
+  for each row execute function public.limit_pleziah_bundled_comment_rate();
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120040_pleziah_one_dollar_access.sql
+-- ============================================================================
+
+-- Pleziah one-dollar DM and feed access purchases.
+create table if not exists public.pleziah_dm_payments (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ creator_id uuid,
+ product_type text not null check (product_type in ('creator_dm','feed_pass')),
+ paypal_order_id text not null unique,
+ paypal_capture_id text not null,
+ amount numeric(8,2) not null check (amount=1.00),
+ currency text not null default 'USD' check (currency='USD'),
+ recipient_email text not null,
+ status text not null default 'COMPLETED',
+ created_at timestamptz not null default now()
+);
+alter table public.pleziah_dm_payments enable row level security;
+grant select on public.pleziah_dm_payments to authenticated;
+drop policy if exists "Members can view own Pleziah DM payments" on public.pleziah_dm_payments;
+create policy "Members can view own Pleziah DM payments" on public.pleziah_dm_payments for select to authenticated using (auth.uid()=user_id);
+
+-- Reactions and comments for creator-library videos (separate from Shorts IDs).
+create table if not exists public.pleziah_media_reactions (
+ id uuid primary key default gen_random_uuid(),
+ media_id uuid not null references public.pleziah_media(id) on delete cascade,
+ visitor_id text not null check(length(visitor_id) between 1 and 100),
+ reaction text not null check(reaction in ('like')),
+ created_at timestamptz not null default now(),
+ unique(media_id,visitor_id,reaction)
+);
+alter table public.pleziah_media_reactions enable row level security;
+grant select,insert on public.pleziah_media_reactions to anon,authenticated;
+drop policy if exists "Public can read Pleziah media reactions" on public.pleziah_media_reactions;
+create policy "Public can read Pleziah media reactions" on public.pleziah_media_reactions for select using(true);
+drop policy if exists "Visitors can like Pleziah media" on public.pleziah_media_reactions;
+create policy "Visitors can like Pleziah media" on public.pleziah_media_reactions for insert to anon,authenticated with check(visitor_id<>'' and length(visitor_id)<=100);
+
+create table if not exists public.pleziah_media_comments (
+ id uuid primary key default gen_random_uuid(),
+ media_id uuid not null references public.pleziah_media(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ display_name text not null default 'Member',
+ body text not null check(char_length(body) between 1 and 500),
+ created_at timestamptz not null default now()
+);
+alter table public.pleziah_media_comments enable row level security;
+grant select on public.pleziah_media_comments to anon,authenticated;
+grant insert on public.pleziah_media_comments to authenticated;
+drop policy if exists "Public can read creator video comments" on public.pleziah_media_comments;
+create policy "Public can read creator video comments" on public.pleziah_media_comments for select using(true);
+drop policy if exists "Members can comment on creator videos" on public.pleziah_media_comments;
+create policy "Members can comment on creator videos" on public.pleziah_media_comments for insert to authenticated with check(auth.uid()=user_id);
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612120050_pleziah_shorts_challenges_shop.sql
+-- ============================================================================
+
+-- Pleziah discovery, Shorts creator queue, challenges and affiliate catalogue.
+-- Existing Live pages and their data are not modified by this migration.
+
+alter table public.pleziah_shorts
+  add column if not exists publication_status text not null default 'published'
+    check (publication_status in ('pending_review','published','rejected')),
+  add column if not exists hashtags text[] not null default '{}',
+  add column if not exists source_rights_confirmed boolean not null default false;
+
+drop policy if exists "Public can view Pleziah shorts" on public.pleziah_shorts;
+create policy "Public can view published Pleziah shorts"
+  on public.pleziah_shorts for select to anon,authenticated
+  using (publication_status='published');
+drop policy if exists "Owners can view own Pleziah shorts" on public.pleziah_shorts;
+create policy "Owners can view own Pleziah shorts"
+  on public.pleziah_shorts for select to authenticated
+  using (auth.uid()=user_id);
+drop policy if exists "Members can upload own Pleziah shorts" on public.pleziah_shorts;
+create policy "Members can submit own Pleziah shorts"
+  on public.pleziah_shorts for insert to authenticated
+  with check (auth.uid()=user_id and publication_status='pending_review' and source_rights_confirmed=true);
+create index if not exists pleziah_shorts_publication_idx
+  on public.pleziah_shorts(world,publication_status,created_at desc);
+
+create table if not exists public.pleziah_challenges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null check(char_length(title) between 3 and 100),
+  description text not null default '',
+  hashtag text not null,
+  status text not null default 'pending_review' check(status in ('pending_review','published','rejected','closed')),
+  created_at timestamptz not null default now()
+);
+alter table public.pleziah_challenges enable row level security;
+grant select on public.pleziah_challenges to anon,authenticated;
+grant insert on public.pleziah_challenges to authenticated;
+drop policy if exists "Public can view published challenges" on public.pleziah_challenges;
+create policy "Public can view published challenges" on public.pleziah_challenges for select using(status='published');
+drop policy if exists "Members can submit challenges" on public.pleziah_challenges;
+create policy "Members can submit challenges" on public.pleziah_challenges for insert to authenticated with check(auth.uid()=user_id and status='pending_review');
+
+create table if not exists public.pleziah_affiliate_products (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text not null default '',
+  merchant text not null,
+  price numeric(12,2),
+  currency text not null default 'ZAR',
+  image_url text,
+  video_url text,
+  affiliate_url text not null,
+  countries text[] not null default array['ZA'],
+  rating numeric(2,1),
+  review_count integer not null default 0,
+  is_active boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.pleziah_affiliate_products enable row level security;
+grant select on public.pleziah_affiliate_products to anon,authenticated;
+drop policy if exists "Public can view active affiliate products" on public.pleziah_affiliate_products;
+create policy "Public can view active affiliate products" on public.pleziah_affiliate_products for select using(is_active=true);
+
+create table if not exists public.pleziah_product_reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.pleziah_affiliate_products(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  rating integer not null check(rating between 1 and 5),
+  review text not null check(char_length(review) between 5 and 1000),
+  created_at timestamptz not null default now(),
+  unique(product_id,user_id)
+);
+alter table public.pleziah_product_reviews enable row level security;
+grant select,insert on public.pleziah_product_reviews to authenticated;
+grant select on public.pleziah_product_reviews to anon;
+drop policy if exists "Public can read product reviews" on public.pleziah_product_reviews;
+create policy "Public can read product reviews" on public.pleziah_product_reviews for select using(true);
+drop policy if exists "Members can review products" on public.pleziah_product_reviews;
+create policy "Members can review products" on public.pleziah_product_reviews for insert to authenticated with check(auth.uid()=user_id);
+
+
+
+-- ============================================================================
+-- SOURCE: supabase/migrations/202612150001_pleziah_admin_video_studio.sql
+-- ============================================================================
+
+-- Owner-only Video Studio publishing controls.
+-- The authenticated owner is checked through the existing is_pleziah_admin() registry.
+grant select,insert,update,delete on public.pleziah_shorts to authenticated;
+drop policy if exists "Pleziah admins manage Shorts" on public.pleziah_shorts;
+create policy "Pleziah admins manage Shorts"
+  on public.pleziah_shorts for all to authenticated
+  using (public.is_pleziah_admin())
+  with check (public.is_pleziah_admin());
+
+-- Keep owner uploads in the existing public Shorts bucket. The browser still
+-- uploads under auth.uid()/studio/*; this policy also permits owner moderation.
+drop policy if exists "Pleziah admins manage Shorts files" on storage.objects;
+create policy "Pleziah admins manage Shorts files"
+  on storage.objects for all to authenticated
+  using (bucket_id='pleziah-shorts' and public.is_pleziah_admin())
+  with check (bucket_id='pleziah-shorts' and public.is_pleziah_admin());
+
+
+
+-- ============================================================================
+-- PLEZIAH FRESH-PROJECT COMPLETION: categories, advertising and admin bootstrap
+-- ============================================================================
+
+-- Navigation taxonomy: the UI can read these labels and route keys from one source.
+create table if not exists public.pleziah_content_categories (
+  slug text primary key,
+  label text not null,
+  route text not null,
+  sort_order integer not null default 0,
+  is_enabled boolean not null default true,
+  created_at timestamptz not null default now()
+);
+insert into public.pleziah_content_categories(slug,label,route,sort_order) values
+ ('for-you','For You','/adult/shorts?feed=for-you',1),
+ ('explore','Explore','/adult/shorts?feed=explore',2),
+ ('live','Live','/adult',3),
+ ('xxxshorts','XXXShorts','/adult/shorts',4),
+ ('erotic-books','Erotic Books','/library',5),
+ ('fetish','Fetish','/adult/shorts?feed=fetish',6),
+ ('toys','Toys','/toys',7),
+ ('games','Games','/sports',8)
+on conflict(slug) do update set label=excluded.label,route=excluded.route,sort_order=excluded.sort_order,is_enabled=true;
+alter table public.pleziah_content_categories enable row level security;
+drop policy if exists "Public can read enabled Pleziah categories" on public.pleziah_content_categories;
+create policy "Public can read enabled Pleziah categories" on public.pleziah_content_categories
+ for select to anon,authenticated using(is_enabled=true);
+drop policy if exists "Admins manage Pleziah categories" on public.pleziah_content_categories;
+create policy "Admins manage Pleziah categories" on public.pleziah_content_categories
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant select on public.pleziah_content_categories to anon,authenticated;
+grant insert,update,delete on public.pleziah_content_categories to authenticated;
+
+-- Page-level placements only. AdultEmbed player ads remain inside their own iframe
+-- and must never be covered, hidden, cropped or overlaid.
+create table if not exists public.pleziah_ad_placements (
+ id uuid primary key default gen_random_uuid(),
+ placement_key text not null check(placement_key in
+  ('home_hero','desktop_sidebar','shorts_between_feed','shorts_after_five','live_page_banner','library_banner','toys_banner')),
+ title text not null,
+ image_url text,
+ destination_url text,
+ sponsor_name text,
+ placement_kind text not null default 'image_banner' check(placement_kind in ('image_banner','text_sponsor')),
+ starts_at timestamptz,
+ ends_at timestamptz,
+ is_active boolean not null default false,
+ priority integer not null default 100,
+ created_by uuid references auth.users(id) on delete set null,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ check(destination_url is null or destination_url ~ '^https://'),
+ check(image_url is null or image_url ~ '^https://'),
+ check(ends_at is null or starts_at is null or ends_at>starts_at)
+);
+create index if not exists pleziah_ad_placements_live_idx on public.pleziah_ad_placements(placement_key,is_active,priority);
+alter table public.pleziah_ad_placements enable row level security;
+drop policy if exists "Public can read active Pleziah page ads" on public.pleziah_ad_placements;
+create policy "Public can read active Pleziah page ads" on public.pleziah_ad_placements
+ for select to anon,authenticated using(is_active=true and (starts_at is null or starts_at<=now()) and (ends_at is null or ends_at>now()));
+drop policy if exists "Admins manage Pleziah page ads" on public.pleziah_ad_placements;
+create policy "Admins manage Pleziah page ads" on public.pleziah_ad_placements
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant select on public.pleziah_ad_placements to anon,authenticated;
+grant insert,update,delete on public.pleziah_ad_placements to authenticated;
+
+-- A small settings table for feed cadence and site-wide switches. Sensitive switches
+-- are owner-managed and are not used to bypass the adult market/age gate.
+create table if not exists public.pleziah_site_settings (
+ setting_key text primary key,
+ setting_value jsonb not null default '{}'::jsonb,
+ updated_by uuid references auth.users(id) on delete set null,
+ updated_at timestamptz not null default now()
+);
+insert into public.pleziah_site_settings(setting_key,setting_value) values
+ ('shorts_live_interstitial_every','5'::jsonb),
+ ('adult_catalogue_provider','"adultembed"'::jsonb),
+ ('adult_catalogue_enabled','false'::jsonb),
+ ('adult_page_ads_enabled','false'::jsonb)
+on conflict(setting_key) do nothing;
+alter table public.pleziah_site_settings enable row level security;
+drop policy if exists "Admins manage Pleziah site settings" on public.pleziah_site_settings;
+create policy "Admins manage Pleziah site settings" on public.pleziah_site_settings
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant select,insert,update,delete on public.pleziah_site_settings to authenticated;
+
+-- User interest and saved-video tables are available for account-synced preferences;
+-- guest preferences can continue using local browser storage.
+create table if not exists public.pleziah_user_preferences (
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ interests text[] not null default '{}',
+ preferred_orientation text not null default 'all' check(preferred_orientation in ('all','straight','gay','trans','bi')),
+ landscape_on_mobile boolean not null default false,
+ updated_at timestamptz not null default now()
+);
+create table if not exists public.pleziah_saved_videos (
+ user_id uuid not null references auth.users(id) on delete cascade,
+ provider text not null default 'adultembed',
+ provider_video_id text not null,
+ title text not null default '',
+ thumbnail_url text,
+ created_at timestamptz not null default now(),
+ primary key(user_id,provider,provider_video_id)
+);
+alter table public.pleziah_user_preferences enable row level security;
+alter table public.pleziah_saved_videos enable row level security;
+drop policy if exists "Users manage own Pleziah preferences" on public.pleziah_user_preferences;
+create policy "Users manage own Pleziah preferences" on public.pleziah_user_preferences
+ for all to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "Users manage own saved Pleziah videos" on public.pleziah_saved_videos;
+create policy "Users manage own saved Pleziah videos" on public.pleziah_saved_videos
+ for all to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
+grant select,insert,update,delete on public.pleziah_user_preferences,public.pleziah_saved_videos to authenticated;
+
+-- Add administrator moderation permissions to queues and affiliate inventory.
+drop policy if exists "Pleziah admins moderate Shorts comments" on public.pleziah_short_comments;
+create policy "Pleziah admins moderate Shorts comments" on public.pleziah_short_comments
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant delete on public.pleziah_short_comments to authenticated;
+
+drop policy if exists "Pleziah admins manage challenges" on public.pleziah_challenges;
+create policy "Pleziah admins manage challenges" on public.pleziah_challenges
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant update,delete on public.pleziah_challenges to authenticated;
+
+drop policy if exists "Pleziah admins manage affiliate products" on public.pleziah_affiliate_products;
+create policy "Pleziah admins manage affiliate products" on public.pleziah_affiliate_products
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant insert,update,delete on public.pleziah_affiliate_products to authenticated;
+
+drop policy if exists "Pleziah admins moderate product reviews" on public.pleziah_product_reviews;
+create policy "Pleziah admins moderate product reviews" on public.pleziah_product_reviews
+ for all to authenticated using(public.is_pleziah_admin()) with check(public.is_pleziah_admin());
+grant delete on public.pleziah_product_reviews to authenticated;
+
+-- Owner bootstrap. Create the Auth user before running this script. If it is created
+-- after the script, execute this INSERT once from SQL Editor after creating the user.
+insert into public.pleziah_admins(user_id)
+select id from auth.users where lower(email)='owenroki73@gmail.com'
+on conflict(user_id) do nothing;
+
+-- Explicit grants for the owner dashboard and read-only public catalogues.
+grant select,insert,update,delete on public.pleziah_admins to authenticated;
+grant select,insert,update,delete on public.pleziah_creators,public.pleziah_creator_private,
+ public.pleziah_media,public.pleziah_media_private to authenticated;
+grant select,insert,update,delete on public.platform_catalog_items to authenticated;
+grant select,insert,update,delete on public.elibrary_books to authenticated;
+grant select,insert,update,delete on public.platform_orders,public.platform_payments,
+ public.platform_entitlements,public.platform_settings to authenticated;
+grant select on public.pleziah_live_sessions,public.pleziah_short_trending to anon,authenticated;
+
+-- All admin functions continue to require membership in pleziah_admins.
+-- No public write access is granted to payment verification or premium media paths.
