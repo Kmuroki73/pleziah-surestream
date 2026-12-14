@@ -25,7 +25,7 @@ export const onRequestGet: PagesFunction<Env> = async ({request,env}) => {
   try {
     const response = await fetch(upstream.toString(),{headers});
     const body = await response.text();
-    return new Response(body,{status:response.status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+    return new Response(body,{status:response.status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
   } catch {
     return Response.json({error:'Adult video catalogue is temporarily unavailable.'},{status:502,headers:{'cache-control':'no-store'}});
   }
