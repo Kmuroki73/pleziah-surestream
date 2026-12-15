@@ -1,8 +1,137 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Star, ShoppingBag } from 'lucide-react';
+import { ExternalLink, Star, ShoppingBag, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import './PleziahSections.css';
-type Product={id:string;title:string;description:string;price:number|null;currency:string;image_url:string|null;video_url:string|null;affiliate_url:string;merchant:string;rating:number|null;review_count:number|null};
-export default function ToysPage(){const [items,setItems]=useState<Product[]>([]),[country,setCountry]=useState('ZA'),[message,setMessage]=useState('');
- useEffect(()=>{if(supabase)supabase.from('pleziah_affiliate_products').select('*').eq('is_active',true).contains('countries',[country]).order('created_at',{ascending:false}).then(({data,error})=>{if(error)setMessage('Product catalogue is being prepared.');else setItems((data||[]) as Product[])})},[country]);
- return <main className="pz-section-page"><header className="pz-section-hero"><span className="pz-kicker">PLEZIAH SHOP · AFFILIATE PICKS</span><h1>Explore the collection.</h1><p>Video-led product discovery, reviews and tracked merchant checkout.</p><label className="pz-country-select">Market <select value={country} onChange={e=>setCountry(e.target.value)}><option value="ZA">South Africa</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="INT">International</option></select></label></header>{message&&<p className="pz-inline-error">{message}</p>}<div className="pz-product-grid">{items.map(p=><article className="pz-product-card" key={p.id}>{p.video_url?<video src={p.video_url} controls playsInline preload="metadata"/>:p.image_url?<img src={p.image_url} alt={p.title}/>:<div className="pz-product-placeholder"><ShoppingBag size={30}/></div>}<div className="pz-product-copy"><small>{p.merchant}</small><h3>{p.title}</h3><p>{p.description}</p>{p.rating!=null&&<span className="pz-rating"><Star size={14} fill="currentColor"/> {p.rating.toFixed(1)} · {p.review_count||0} reviews</span>}{p.price!=null&&<b>{p.currency} {p.price.toFixed(2)}</b>}<a className="pz-action-primary" href={p.affiliate_url} target="_blank" rel="sponsored nofollow noopener">Buy from merchant <ExternalLink size={15}/></a></div></article>)}</div>{!items.length&&!message&&<section className="pz-product-card pz-partner-feature"><div className="pz-product-copy"><span className="pz-kicker">TRADETRACKER PARTNER</span><h2>Check.Toys</h2><p>Explore the partner's adult wellness catalogue. Product-level cards, videos and review summaries will populate when the merchant feed is connected.</p><a className="pz-action-primary" href="https://check.toys/erotik/?tt=23432_1764053_512363_&r=" target="_blank" rel="sponsored nofollow noopener">Explore Check.Toys <ExternalLink size={15}/></a><img src="https://ti.tradetracker.net/?c=23432&m=1764053&a=512363&r=&t=html" alt="" width="1" height="1"/></div></section>}</main>}
+
+type Product = {
+  id: string;
+  title: string;
+  description: string;
+  price: number | null;
+  currency: string;
+  image_url: string | null;
+  video_url: string | null;
+  affiliate_url: string;
+  merchant: string;
+  rating: number | null;
+  review_count: number | null;
+};
+
+const partners = [
+  {
+    name: 'Check.Toys',
+    domain: 'check.toys',
+    description: 'Discover adult wellness products, accessories and intimate lifestyle essentials.',
+    initials: 'CT',
+  },
+  {
+    name: 'LoveSexShop.de',
+    domain: 'lovesexshop.de',
+    description: 'Explore a curated range of pleasure, wellness and couples’ products.',
+    initials: 'LS',
+  },
+];
+
+export default function ToysPage() {
+  const [items, setItems] = useState<Product[]>([]);
+  const [country, setCountry] = useState('ZA');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase
+      .from('pleziah_affiliate_products')
+      .select('*')
+      .eq('is_active', true)
+      .contains('countries', [country])
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (error) setMessage('Product catalogue is being prepared.');
+        else setItems((data || []) as Product[]);
+      });
+  }, [country]);
+
+  return (
+    <main className="pz-section-page">
+      <header className="pz-section-hero">
+        <span className="pz-kicker">PLEZIAH SHOP · ADULT WELLNESS</span>
+        <h1>Explore the collection.</h1>
+        <p>Discover trusted partner stores and explore products selected for your lifestyle.</p>
+        <label className="pz-country-select">
+          Market
+          <select value={country} onChange={e => setCountry(e.target.value)}>
+            <option value="ZA">South Africa</option>
+            <option value="GH">Ghana</option>
+            <option value="KE">Kenya</option>
+            <option value="INT">International</option>
+          </select>
+        </label>
+      </header>
+
+      <section className="pz-partners-section">
+        <div className="pz-section-heading">
+          <span className="pz-kicker">OUR PARTNER STORES</span>
+          <h2>Shop with our partners</h2>
+          <p>Partner destinations are being connected. Shopping links will appear once tracking and campaign permissions are confirmed.</p>
+        </div>
+        <div className="pz-product-grid">
+          {partners.map(partner => (
+            <article className="pz-product-card pz-partner-feature" key={partner.domain}>
+              <div className="pz-product-placeholder pz-partner-mark">
+                <Store size={28} />
+                <span>{partner.initials}</span>
+              </div>
+              <div className="pz-product-copy">
+                <span className="pz-kicker">TRADETRACKER PARTNER</span>
+                <h3>{partner.name}</h3>
+                <small>{partner.domain}</small>
+                <p>{partner.description}</p>
+                <span className="pz-partner-status">Shopping links coming soon</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {message && <p className="pz-inline-error">{message}</p>}
+
+      <section className="pz-catalogue-section">
+        <div className="pz-section-heading">
+          <span className="pz-kicker">VIDEO & PRODUCT PICKS</span>
+          <h2>Featured discoveries</h2>
+        </div>
+        <div className="pz-product-grid">
+          {items.map(p => (
+            <article className="pz-product-card" key={p.id}>
+              {p.video_url ? (
+                <video src={p.video_url} controls playsInline preload="metadata" />
+              ) : p.image_url ? (
+                <img src={p.image_url} alt={p.title} />
+              ) : (
+                <div className="pz-product-placeholder"><ShoppingBag size={30} /></div>
+              )}
+              <div className="pz-product-copy">
+                <small>{p.merchant}</small>
+                <h3>{p.title}</h3>
+                <p>{p.description}</p>
+                {p.rating != null && (
+                  <span className="pz-rating">
+                    <Star size={14} fill="currentColor" /> {p.rating.toFixed(1)} · {p.review_count || 0} reviews
+                  </span>
+                )}
+                {p.price != null && <b>{p.currency} {p.price.toFixed(2)}</b>}
+                <a className="pz-action-primary" href={p.affiliate_url} target="_blank" rel="sponsored nofollow noopener">
+                  Buy from merchant <ExternalLink size={15} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+        {!items.length && !message && (
+          <p className="pz-inline-error">Our product videos and individual product picks are being prepared.</p>
+        )}
+      </section>
+      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
+    </main>
+  );
+}
