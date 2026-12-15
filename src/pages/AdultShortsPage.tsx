@@ -125,7 +125,7 @@ export default function AdultShortsPage(){
   else void navigator.clipboard?.writeText(location.href);
  };
  const activeLabel=sections.find(s=>'mode'in s&&s.mode===mode)?.label||'For You';
- const renderVideo=(v:ApiVideo,index:number)=>{
+ const renderVideo=(v:FeedVideo,index:number)=>{
   const id=String(v.id??index),player=playerOf(v);
   return <article className="ae-video-card" key={id}>
    <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id)} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
