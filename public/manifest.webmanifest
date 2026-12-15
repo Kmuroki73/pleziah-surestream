@@ -1,11 +1,18 @@
 {
-  "name":"Pleziah — Live Sports & Shorts",
-  "short_name":"Pleziah",
-  "description":"Live sports rooms, Shorts, fan comments and official viewing links.",
-  "start_url":"/",
-  "scope":"/",
-  "display":"standalone",
-  "background_color":"#080808",
-  "theme_color":"#080808",
-  "icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Pleziah — 18+ Creator Videos & Live Rooms",
+  "short_name": "Pleziah",
+  "description": "Adults-only creator Shorts, live rooms, community chat and adult wellness.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080910",
+  "theme_color": "#080910",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

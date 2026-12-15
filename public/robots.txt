@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /dash/
+Disallow: /central-admin/
+
 Sitemap: https://pleziah.top/sitemap.xml

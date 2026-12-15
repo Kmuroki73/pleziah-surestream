@@ -1555,3 +1555,8 @@ create policy "Admins manage Pleziah live sessions"
 -- Reassert the owner-only admin registry. RLS intentionally has no self-service
 -- insert policy: users cannot promote themselves from the browser.
 alter table public.pleziah_admins enable row level security;
+
+
+-- ============================================================================
+-- V25 live-session publishing permissions (RLS still restricts writes to Pleziah admins).
+grant insert, update, delete on public.pleziah_live_sessions to authenticated;

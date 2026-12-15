@@ -1,30 +1,41 @@
-# SURESTREAM V22 — environment variables
+# Pleziah V25 — Cloudflare Pages environment variables
 
-Use the SURESTREAM Vercel project only. Do not add these variables to Songa Flight Watch.
+Pleziah is deployed on **Cloudflare Pages**. Do not add these values to Vercel or to another product's Cloudflare project.
 
-## Required for live match data
-- `SPORTMONKS_API_KEY` — Sportmonks Football API token. Add in Vercel Project Settings → Environment Variables. Server-side only; do not prefix with `VITE_`.
+## Required Supabase variables
 
-## Required for Supabase features already configured in the frontend
-- `VITE_SUPABASE_URL` — URL of the existing SURESTREAM Supabase project.
-- `VITE_SUPABASE_ANON_KEY` — publishable/anon key for that same project. It is intended for browser use when Row Level Security is correctly configured.
+Set these in Cloudflare Dashboard → Workers & Pages → Pleziah Pages project → Settings → Variables and Secrets:
 
-## Optional fallback
-- `FOOTBALL_DATA_API_KEY` — football-data.org token. Used only when Sportmonks is not configured.
+- \`SUPABASE_URL\` — \`https://drdadwecjokpeenkwaal.supabase.co\`
+- \`SUPABASE_ANON_KEY\` or \`SUPABASE_PUBLISHABLE_KEY\` — the publishable/anon key for that same project.
 
-## Optional / only add if you have credentials and have enabled the matching backend
-- `SUPABASE_SERVICE_ROLE_KEY` — highly privileged secret; server-side only. Never put in `VITE_` variables or expose in browser code.
-- `SCOREBAT_API_URL=https://www.scorebat.com/video-api/v3/feed/`
-- `SCOREBAT_API_TOKEN` — only if your ScoreBat access requires a token and the account supplies one.
-- `RESEND_API_KEY` — Resend transactional email API key; the reservation email workflow is not production-complete until a backend route is implemented and tested.
-- `RESERVATION_NOTIFICATION_TO=lamineyamalapp@gmail.com`
-- `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=sandbox` — credentials alone do not activate checkout; payment endpoints and callbacks must be implemented and tested.
-- `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` — Daraja credentials; payment callbacks and verification must be implemented and tested before taking payments.
+The browser reads the public URL and publishable key from \`/api/config\`. This endpoint never returns the service-role key.
 
-## Setup
-1. In Vercel, open the SURESTREAM project → Settings → Environment Variables.
-2. Add each variable to Preview first. Paste actual values from the relevant provider dashboards; do not use the example placeholders.
-3. Redeploy the Preview deployment and test `/api/matches`.
-4. Only after the site and required integrations pass tests, add the same values to Production and deploy.
+## Server-only secrets
 
-Never commit `.env`, `.env.local`, provider tokens, service-role keys, or payment secrets to GitHub. The included `.env.example` contains placeholders, not working credentials. No API key can be generated on your behalf; it must come from your provider account.
+- \`SUPABASE_SERVICE_ROLE_KEY\` — required by the PayPal capture endpoint for server-side payment recording. Keep it as a Secret; never prefix it with \`VITE_\`.
+- \`PAYPAL_ENV=live\`
+- \`PAYPAL_CLIENT_ID\`
+- \`PAYPAL_CLIENT_SECRET\`
+
+## AdultEmbed
+
+AdultEmbed search is keyless; **do not create an API key variable**.
+
+- \`PLEZIAH_ADULT_DISTRIBUTION_ENABLED=false\`
+- \`PLEZIAH_ADULT_MARKETS=\`
+
+Keep public adult distribution disabled until compliant age assurance and market clearance are complete. The V25 owner-only preview checks the signed-in Supabase account against \`owenroki73@gmail.com\` and the existing \`is_pleziah_admin()\` registry before it can query AdultEmbed. It does not change the public gate.
+
+## Optional legacy integrations
+
+- \`SPORTSRC_API_KEY\` — only for legacy sports routes.
+
+## Deployment checklist
+
+1. Add the Supabase URL and matching publishable/anon key to the **Pleziah Cloudflare Pages** project for both Preview and Production.
+2. Add PayPal secrets only if the live VIP checkout remains enabled.
+3. Keep public AdultEmbed market variables disabled until formal approval.
+4. Commit to \`main\`; Cloudflare Pages should build and deploy from the connected GitHub repository.
+
+Never commit \`.env\`, provider tokens, Supabase service-role keys, or payment secrets to GitHub. The checked-in \`.env.example\` contains placeholders only.
