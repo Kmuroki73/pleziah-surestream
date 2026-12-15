@@ -1,9 +1,9 @@
-name: Pleziah V25 build
+name: Pleziah sports launch build
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, sports-launch-v1, v5-sports-worlds, v7-live-sports-home]
 jobs:
   build:
     runs-on: ubuntu-latest
