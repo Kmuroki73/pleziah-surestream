@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Bookmark, ExternalLink, Radio, RefreshCw, Share2, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import './AdultShortsPage.css';
+import { GITHUB_SHORTS } from '../data/githubShorts';
 
 type ApiTag = string | { name?: string; slug?: string };
 type ApiVideo = {
@@ -11,6 +12,32 @@ type ApiVideo = {
   embed?: { url?: string; responsive_iframe?: string }; embed_url?: string;
   player_url?: string; duration?: string | number; duration_seconds?: number;
   view_count?: number; published_at?: string;
+};
+type FeedVideo = ApiVideo & { _source:'adultembed'|'github'; fileUrl?:string; fileName?:string; feedDate?:string };
+const githubFeed: FeedVideo[] = GITHUB_SHORTS.map(item => ({
+  id: `github-${item.fileName}`, title: item.fileName, description: 'Original Pleziah video.',
+  fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
+  published_at: item.publishedAt, _source: 'github'
+}));
+const shuffleWithinDate = (items:FeedVideo[]) => {
+  const groups = new Map<string,FeedVideo[]>();
+  for (const item of items) {
+    const raw = item.feedDate || item.published_at || '';
+    const time = Date.parse(raw);
+    const key = Number.isFinite(time) ? new Date(time).toISOString().slice(0,10) : '0000-00-00';
+    const group = groups.get(key) || [];
+    group.push(item);
+    groups.set(key,group);
+  }
+  return [...groups.entries()]
+    .sort(([a],[b])=>b.localeCompare(a))
+    .flatMap(([,group])=>{
+      for(let i=group.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [group[i],group[j]]=[group[j],group[i]];
+      }
+      return group;
+    });
 };
 type ShortRow = { id:string; video_url:string; caption:string; display_name:string; hashtags?:string[]; created_at:string; media_type?:string };
 type FeedMode = 'for-you' | 'explore' | 'xxxshorts' | 'fetish';
@@ -30,7 +57,7 @@ const playerOf = (v:ApiVideo) => v.embed?.url || v.embed_url || v.player_url || 
 const titleOf = (v:ApiVideo) => v.title || 'Featured video';
 export default function AdultShortsPage(){
  const [searchParams]=useSearchParams();
- const [videos,setVideos]=useState<ApiVideo[]>([]);
+ const [videos,setVideos]=useState<FeedVideo[]>([]);
  const [shorts,setShorts]=useState<ShortRow[]>([]);
  const [query,setQuery]=useState('');
  const [activeTag,setActiveTag]=useState('');
@@ -62,10 +89,20 @@ export default function AdultShortsPage(){
    const r=await fetch('/api/adult-videos?'+params.toString());
    const d=await r.json();
    if(!r.ok)throw new Error(d.error||'Video catalogue unavailable');
-   const results=Array.isArray(d.results)?d.results:Array.isArray(d.videos)?d.videos:[];
-   setVideos(old=>append?[...old,...results]:results);
+   const results:FeedVideo[]=(Array.isArray(d.results)?d.results:Array.isArray(d.videos)?d.videos:[])
+    .map((video:ApiVideo)=>({...video,_source:'adultembed' as const,feedDate:video.published_at}));
+   const localResults = GITHUB_SHORTS
+    .filter(item=>!term.trim()||item.fileName.toLowerCase().includes(term.trim().toLowerCase()))
+    .map(item=>({...githubFeed.find(v=>v.fileName===item.fileName)!}));
+   setVideos(old=>shuffleWithinDate(append?[...old,...results]:[...results,...localResults]));
    setPage(nextPage);
-  }catch(e){setError(e instanceof Error?e.message:'Could not load video catalogue')}
+  }catch(e){
+   setError(e instanceof Error?e.message:'Could not load video catalogue');
+   if(!append){
+    const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
+    setVideos(shuffleWithinDate(localResults));
+   }
+  }
   finally{setLoading(false)}
  };
  useEffect(()=>{if(marketReady&&ageOK)void load('',activeTag,mode,1,false)},[marketReady,ageOK,mode]);
@@ -76,9 +113,13 @@ export default function AdultShortsPage(){
  const allTags=useMemo(()=>Array.from(new Set(videos.flatMap(tagsOf))).slice(0,30),[videos]);
  const visible=useMemo(()=>{
   const filtered=videos.filter(v=>!activeTag||tagsOf(v).includes(activeTag));
-  return mode==='for-you'&&preferences.length
-   ? [...filtered].sort((a,b)=>tagsOf(b).filter(t=>preferences.includes(t)).length-tagsOf(a).filter(t=>preferences.includes(t)).length)
-   : filtered;
+  const dateOf=(v:FeedVideo)=>Date.parse(v.feedDate||v.published_at||'')||0;
+  const score=(v:FeedVideo)=>tagsOf(v).filter(t=>preferences.includes(t)).length;
+  return [...filtered].sort((a,b)=>{
+   const recent=dateOf(b)-dateOf(a);
+   if(recent!==0)return recent;
+   return mode==='for-you'&&preferences.length?score(b)-score(a):0;
+  });
  },[videos,activeTag,mode,preferences]);
  const togglePreference=(tag:string)=>{
   const next=preferences.includes(tag)?preferences.filter(x=>x!==tag):[...preferences,tag];
@@ -98,11 +139,11 @@ export default function AdultShortsPage(){
   return <article className="ae-video-card" key={id}>
    <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id)} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
-    {player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
+    {v._source==='github'&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
    </div>
    <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
-    <small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>
+    {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:<small className="ae-ad-note">Original Pleziah video · served from the GitHub media library.</small>}
    </div>
   </article>;
  };
