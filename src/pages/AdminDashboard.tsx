@@ -67,7 +67,8 @@ export default function AdminDashboard(){
   e.preventDefault();if(!supabase||!videoFile)return;
   if(!rightsConfirmed){setError('Confirm that you have the rights to publish this video.');return;}
   if(videoFile.size>100*1024*1024){setError('This video is larger than the current 100 MB storage limit.');return;}
-  if(videoWorld==='adult'&&videoTarget!=='pleziah'){setError('Adult-world videos can only be published to Pleziah.');return;}\n  if(videoMatchId.trim()&&!/^mt_[a-z0-9]{9}$/i.test(videoMatchId.trim())){setError('Enter a valid Football API match ID (mt_ followed by 9 characters), or leave it blank.');return;}
+  if(videoWorld==='adult'&&videoTarget!=='pleziah'){setError('Adult-world videos can only be published to Pleziah.');return;}
+  if(videoMatchId.trim()&&!/^mt_[a-z0-9]{9}$/i.test(videoMatchId.trim())){setError('Enter a valid Football API match ID (mt_ followed by 9 characters), or leave it blank.');return;}
   setVideoBusy(true);setUploadProgress(2);setUploadStage('Checking administrator session…');setError('');setNotice('');
   try{
    const {data:{user}}=await supabase.auth.getUser(),{data:{session:activeSession}}=await supabase.auth.getSession();
