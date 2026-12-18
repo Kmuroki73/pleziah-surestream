@@ -1,0 +1,10 @@
+{
+  "name": "Mercpoint Motors",
+  "short_name": "Mercpoint",
+  "description": "The Mercpoint Mombasa showroom.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111d2b",
+  "theme_color": "#111d2b",
+  "icons": [{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]
+}

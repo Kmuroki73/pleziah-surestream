@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mercpoint.com/sitemap.xml

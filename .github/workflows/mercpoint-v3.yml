@@ -1,0 +1,21 @@
+name: Mercpoint V3 checks
+on:
+  push:
+    branches: [mercpoint-v3]
+  pull_request:
+    branches: [mercpoint-v3]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check Mercpoint app
+        run: npm run typecheck
+      - name: Build Mercpoint dist
+        run: npm run build

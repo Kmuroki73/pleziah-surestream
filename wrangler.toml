@@ -1,3 +1,3 @@
-name = "pleziah"
+name = "mercpoint-v3"
 pages_build_output_dir = "./dist"
-compatibility_date = "2026-12-12"
+compatibility_date = "2026-12-18"
