@@ -8,9 +8,9 @@ The Vite config copies only \`mercpoint-public/\` into dist. The old Pleziah \`p
 ## Dedicated authentication
 Create a new Supabase project for Mercpoint. Configure only these Cloudflare Pages build variables for this Pages project:
 - \`VITE_MERCPOINT_SUPABASE_URL\`
-- \`VITE_MERCPOINT_SUPABASE_ANON_KEY\`
+- \`VITE_MERCPOINT_SUPABASE_PUBLISHABLE_KEY\`
 
-Do not set these to Pleziah/Songa/Wantap projects. Never put a service-role key in Vite or a browser variable. Enable email/password sign-in. Configure Google OAuth only after adding the exact Mercpoint callback URL in Supabase and Google Cloud.
+Do not set these to Pleziah/Songa/Wantap projects. Never put a service-role key in Vite or a browser variable. Keep the `mercpoint_private` schema out of Supabase's exposed API schemas; only `public` should be exposed to the app. Enable email/password sign-in. Configure Google OAuth only after adding the exact Mercpoint callback URL in Supabase and Google Cloud.
 
 Apply \`supabase/migrations/202612180001_mercpoint_v3.sql\` in the Mercpoint Supabase SQL editor. It creates RLS-protected profiles, feed, showroom, enquiries, trade-ins, imports, orders, payment records and deliveries, plus the public media storage bucket.
 

@@ -11,52 +11,51 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
-create or replace function public.is_mercpoint_staff()
-returns boolean language sql stable security definer
-set search_path = public
+-- Keep privileged helpers outside the exposed public API schema.
+create schema if not exists mercpoint_private;
+revoke all on schema mercpoint_private from public;
+grant usage on schema mercpoint_private to anon, authenticated, supabase_auth_admin;
+
+create or replace function mercpoint_private.is_mercpoint_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
 as $$
-  select exists (
+  select (select auth.uid()) is not null and exists (
     select 1 from public.profiles p
-    where p.id = auth.uid() and p.role in ('staff','admin')
+    where p.id = (select auth.uid())
+      and p.role in ('staff','admin')
   );
 $$;
-revoke all on function public.is_mercpoint_staff() from public;
-grant execute on function public.is_mercpoint_staff() to anon, authenticated;
+revoke all on function mercpoint_private.is_mercpoint_staff() from public, anon, authenticated, service_role;
+grant execute on function mercpoint_private.is_mercpoint_staff() to anon, authenticated;
 
-create or replace function public.handle_mercpoint_new_user()
-returns trigger language plpgsql security definer
-set search_path = public
+create or replace function mercpoint_private.handle_mercpoint_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
 as $$
 begin
   insert into public.profiles(id, full_name, role)
-  values (new.id, coalesce(nullif(trim(new.raw_user_meta_data->>'full_name'), ''), split_part(new.email, '@', 1)), 'customer')
+  values (
+    new.id,
+    coalesce(nullif(trim(new.raw_user_meta_data->>'full_name'), ''), split_part(new.email, '@', 1)),
+    'customer'
+  )
   on conflict (id) do nothing;
   return new;
 end;
 $$;
+revoke all on function mercpoint_private.handle_mercpoint_new_user() from public, anon, authenticated, service_role;
+grant execute on function mercpoint_private.handle_mercpoint_new_user() to supabase_auth_admin;
 
 drop trigger if exists on_mercpoint_auth_user_created on auth.users;
 create trigger on_mercpoint_auth_user_created
 after insert on auth.users
-for each row execute procedure public.handle_mercpoint_new_user();
-
-create or replace function public.protect_mercpoint_profile_role()
-returns trigger language plpgsql security definer
-set search_path = public
-as $$
-begin
-  if new.role is distinct from old.role and not public.is_mercpoint_staff() then
-    raise exception 'Only Mercpoint staff can change account roles';
-  end if;
-  new.updated_at = now();
-  return new;
-end;
-$$;
-
-drop trigger if exists protect_mercpoint_profile_role_trigger on public.profiles;
-create trigger protect_mercpoint_profile_role_trigger
-before update on public.profiles
-for each row execute procedure public.protect_mercpoint_profile_role();
+for each row execute function mercpoint_private.handle_mercpoint_new_user();
 
 create table if not exists public.vehicles (
   id uuid primary key default gen_random_uuid(),
@@ -219,6 +218,17 @@ create index if not exists enquiries_user_created_idx on public.enquiries(user_i
 create index if not exists orders_user_created_idx on public.orders(user_id, created_at desc);
 create unique index if not exists orders_one_per_enquiry_idx on public.orders(enquiry_id) where enquiry_id is not null;
 create index if not exists deliveries_order_idx on public.deliveries(order_id);
+create index if not exists vehicles_created_by_idx on public.vehicles(created_by);
+create index if not exists posts_vehicle_idx on public.posts(vehicle_id) where vehicle_id is not null;
+create index if not exists post_likes_user_idx on public.post_likes(user_id);
+create index if not exists post_comments_user_idx on public.post_comments(user_id);
+create index if not exists enquiries_vehicle_idx on public.enquiries(vehicle_id) where vehicle_id is not null;
+create index if not exists import_requests_user_idx on public.import_requests(user_id, created_at desc);
+create index if not exists trade_ins_user_idx on public.trade_ins(user_id, created_at desc);
+create index if not exists orders_vehicle_idx on public.orders(vehicle_id) where vehicle_id is not null;
+create index if not exists payment_records_order_idx on public.payment_records(order_id, submitted_at desc);
+create index if not exists payment_records_user_idx on public.payment_records(user_id, submitted_at desc);
+create index if not exists deliveries_user_idx on public.deliveries(user_id, created_at desc);
 
 alter table public.profiles enable row level security;
 alter table public.vehicles enable row level security;
@@ -235,83 +245,92 @@ alter table public.deliveries enable row level security;
 drop policy if exists profiles_read on public.profiles;
 create policy profiles_read on public.profiles for select to anon, authenticated using (true);
 drop policy if exists profiles_insert_self on public.profiles;
-create policy profiles_insert_self on public.profiles for insert to authenticated with check (id = auth.uid() and role = 'customer');
+create policy profiles_insert_self on public.profiles for insert to authenticated with check (id = (select auth.uid()) and role = 'customer');
 drop policy if exists profiles_update_self_or_staff on public.profiles;
-create policy profiles_update_self_or_staff on public.profiles for update to authenticated using (id = auth.uid() or public.is_mercpoint_staff()) with check (id = auth.uid() or public.is_mercpoint_staff());
+drop policy if exists profiles_update_self on public.profiles;
+create policy profiles_update_self on public.profiles
+for update to authenticated
+using (id = (select auth.uid()) and role = 'customer')
+with check (id = (select auth.uid()) and role = 'customer');
+drop policy if exists profiles_update_staff on public.profiles;
+create policy profiles_update_staff on public.profiles
+for update to authenticated
+using ((select mercpoint_private.is_mercpoint_staff()))
+with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists vehicles_public_read on public.vehicles;
-create policy vehicles_public_read on public.vehicles for select to anon, authenticated using (status in ('available','reserved') or public.is_mercpoint_staff());
+create policy vehicles_public_read on public.vehicles for select to anon, authenticated using (status in ('available','reserved') or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists vehicles_staff_insert on public.vehicles;
-create policy vehicles_staff_insert on public.vehicles for insert to authenticated with check (public.is_mercpoint_staff());
+create policy vehicles_staff_insert on public.vehicles for insert to authenticated with check ((select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists vehicles_staff_update on public.vehicles;
-create policy vehicles_staff_update on public.vehicles for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy vehicles_staff_update on public.vehicles for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists vehicles_staff_delete on public.vehicles;
-create policy vehicles_staff_delete on public.vehicles for delete to authenticated using (public.is_mercpoint_staff());
+create policy vehicles_staff_delete on public.vehicles for delete to authenticated using ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists posts_public_read on public.posts;
-create policy posts_public_read on public.posts for select to anon, authenticated using (is_public or user_id = auth.uid() or public.is_mercpoint_staff());
+create policy posts_public_read on public.posts for select to anon, authenticated using (is_public or user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists posts_insert_self on public.posts;
-create policy posts_insert_self on public.posts for insert to authenticated with check (user_id = auth.uid());
+create policy posts_insert_self on public.posts for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists posts_update_owner_or_staff on public.posts;
-create policy posts_update_owner_or_staff on public.posts for update to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff()) with check (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy posts_update_owner_or_staff on public.posts for update to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff())) with check (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists posts_delete_owner_or_staff on public.posts;
-create policy posts_delete_owner_or_staff on public.posts for delete to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy posts_delete_owner_or_staff on public.posts for delete to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists post_likes_public_read on public.post_likes;
 create policy post_likes_public_read on public.post_likes for select to anon, authenticated using (true);
 drop policy if exists post_likes_insert_self on public.post_likes;
-create policy post_likes_insert_self on public.post_likes for insert to authenticated with check (user_id = auth.uid());
+create policy post_likes_insert_self on public.post_likes for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists post_likes_delete_self_or_staff on public.post_likes;
-create policy post_likes_delete_self_or_staff on public.post_likes for delete to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy post_likes_delete_self_or_staff on public.post_likes for delete to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists post_comments_public_read on public.post_comments;
 create policy post_comments_public_read on public.post_comments for select to anon, authenticated using (true);
 drop policy if exists post_comments_insert_self on public.post_comments;
-create policy post_comments_insert_self on public.post_comments for insert to authenticated with check (user_id = auth.uid());
+create policy post_comments_insert_self on public.post_comments for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists post_comments_delete_owner_or_staff on public.post_comments;
-create policy post_comments_delete_owner_or_staff on public.post_comments for delete to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy post_comments_delete_owner_or_staff on public.post_comments for delete to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists enquiries_insert_self on public.enquiries;
-create policy enquiries_insert_self on public.enquiries for insert to authenticated with check (user_id = auth.uid());
+create policy enquiries_insert_self on public.enquiries for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists enquiries_read_owner_or_staff on public.enquiries;
-create policy enquiries_read_owner_or_staff on public.enquiries for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy enquiries_read_owner_or_staff on public.enquiries for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists enquiries_staff_update on public.enquiries;
-create policy enquiries_staff_update on public.enquiries for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy enquiries_staff_update on public.enquiries for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists imports_insert_self on public.import_requests;
-create policy imports_insert_self on public.import_requests for insert to authenticated with check (user_id = auth.uid());
+create policy imports_insert_self on public.import_requests for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists imports_read_owner_or_staff on public.import_requests;
-create policy imports_read_owner_or_staff on public.import_requests for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy imports_read_owner_or_staff on public.import_requests for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists imports_staff_update on public.import_requests;
-create policy imports_staff_update on public.import_requests for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy imports_staff_update on public.import_requests for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists tradeins_insert_self on public.trade_ins;
-create policy tradeins_insert_self on public.trade_ins for insert to authenticated with check (user_id = auth.uid());
+create policy tradeins_insert_self on public.trade_ins for insert to authenticated with check (user_id = (select auth.uid()));
 drop policy if exists tradeins_read_owner_or_staff on public.trade_ins;
-create policy tradeins_read_owner_or_staff on public.trade_ins for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy tradeins_read_owner_or_staff on public.trade_ins for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists tradeins_staff_update on public.trade_ins;
-create policy tradeins_staff_update on public.trade_ins for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy tradeins_staff_update on public.trade_ins for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists orders_read_owner_or_staff on public.orders;
-create policy orders_read_owner_or_staff on public.orders for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy orders_read_owner_or_staff on public.orders for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists orders_staff_insert on public.orders;
-create policy orders_staff_insert on public.orders for insert to authenticated with check (public.is_mercpoint_staff());
+create policy orders_staff_insert on public.orders for insert to authenticated with check ((select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists orders_staff_update on public.orders;
-create policy orders_staff_update on public.orders for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy orders_staff_update on public.orders for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists payments_read_owner_or_staff on public.payment_records;
-create policy payments_read_owner_or_staff on public.payment_records for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy payments_read_owner_or_staff on public.payment_records for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists payments_insert_own_order on public.payment_records;
-create policy payments_insert_own_order on public.payment_records for insert to authenticated with check (user_id = auth.uid() and exists (select 1 from public.orders o where o.id = order_id and o.user_id = auth.uid()));
+create policy payments_insert_own_order on public.payment_records for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.orders o where o.id = order_id and o.user_id = (select auth.uid())));
 drop policy if exists payments_staff_update on public.payment_records;
-create policy payments_staff_update on public.payment_records for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy payments_staff_update on public.payment_records for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 drop policy if exists deliveries_read_owner_or_staff on public.deliveries;
-create policy deliveries_read_owner_or_staff on public.deliveries for select to authenticated using (user_id = auth.uid() or public.is_mercpoint_staff());
+create policy deliveries_read_owner_or_staff on public.deliveries for select to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists deliveries_staff_insert on public.deliveries;
-create policy deliveries_staff_insert on public.deliveries for insert to authenticated with check (public.is_mercpoint_staff());
+create policy deliveries_staff_insert on public.deliveries for insert to authenticated with check ((select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists deliveries_staff_update on public.deliveries;
-create policy deliveries_staff_update on public.deliveries for update to authenticated using (public.is_mercpoint_staff()) with check (public.is_mercpoint_staff());
+create policy deliveries_staff_update on public.deliveries for update to authenticated using ((select mercpoint_private.is_mercpoint_staff())) with check ((select mercpoint_private.is_mercpoint_staff()));
 
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -324,9 +343,9 @@ set public = excluded.public, file_size_limit = excluded.file_size_limit, allowe
 drop policy if exists mercpoint_media_public_read on storage.objects;
 create policy mercpoint_media_public_read on storage.objects for select to anon, authenticated using (bucket_id = 'mercpoint-media');
 drop policy if exists mercpoint_media_owner_upload on storage.objects;
-create policy mercpoint_media_owner_upload on storage.objects for insert to authenticated with check (bucket_id = 'mercpoint-media' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy mercpoint_media_owner_upload on storage.objects for insert to authenticated with check (bucket_id = 'mercpoint-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
 drop policy if exists mercpoint_media_owner_delete on storage.objects;
-create policy mercpoint_media_owner_delete on storage.objects for delete to authenticated using (bucket_id = 'mercpoint-media' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_mercpoint_staff()));
+create policy mercpoint_media_owner_delete on storage.objects for delete to authenticated using (bucket_id = 'mercpoint-media' and ((storage.foldername(name))[1] = (select auth.uid())::text or (select mercpoint_private.is_mercpoint_staff())));
 
 grant select on public.profiles, public.vehicles, public.posts, public.post_likes, public.post_comments to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
@@ -336,3 +355,7 @@ grant select, insert, update on public.enquiries, public.import_requests, public
 -- Starter catalogue uses actual featured-stock details from the public Mercpoint
 -- showroom pages. Photos in the demo front end are illustrative placeholders.
 -- Staff should refresh availability, photography and prices before relying on them.
+
+
+-- The mercpoint_private schema must remain outside Supabase's exposed API schemas.
+-- Public users can only invoke the staff-check helper indirectly through RLS policies.

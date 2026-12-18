@@ -12,7 +12,7 @@ import {
 import './mercpoint.css';
 
 const DB_URL = String(import.meta.env.VITE_MERCPOINT_SUPABASE_URL || '').trim();
-const DB_KEY = String(import.meta.env.VITE_MERCPOINT_SUPABASE_ANON_KEY || '').trim();
+const DB_KEY = String(import.meta.env.VITE_MERCPOINT_SUPABASE_PUBLISHABLE_KEY || '').trim();
 const db: SupabaseClient | null = DB_URL && DB_KEY ? createClient(DB_URL, DB_KEY) : null;
 const SALES_PHONE = '+254729321412';
 const SALES_EMAIL = 'sales@mercpointmotors.co.ke';
