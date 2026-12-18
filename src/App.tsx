@@ -286,7 +286,7 @@ function App() {
     if (!db) return;
     const [v, p] = await Promise.all([
       db.from('vehicles').select('*').in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
-      db.from('posts').select('id,caption,category,media,created_at,vehicle_label,profiles!posts_user_id_fkey(full_name,avatar_url),post_likes(count),post_comments(count)').eq('is_public', true).order('created_at', { ascending: false }).limit(40)
+      db.from('posts').select('id,caption,category,media,created_at,vehicle_id,vehicle_label,profiles!posts_user_id_fkey(full_name,avatar_url),post_likes(count),post_comments(count)').eq('is_public', true).order('created_at', { ascending: false }).limit(40)
     ]);
     if (!v.error && Array.isArray(v.data) && v.data.length) setVehicles(v.data as Vehicle[]);
     if (!p.error && Array.isArray(p.data) && p.data.length) setPosts(p.data.map((row: any) => ({
@@ -303,7 +303,7 @@ function App() {
     db.auth.getSession().then(({ data }) => { setSession(data.session); if (data.session) loadProfile(data.session.user.id); });
     const { data: listener } = db.auth.onAuthStateChange((_event, s) => {
       setSession(s);
-      if (s) loadProfile(s.user.id); else setProfile(null);
+      if (s) window.setTimeout(() => loadProfile(s.user.id), 0); else { setProfile(null); setOrders([]); setImports([]); setSavedVehicleIds([]); setLiked([]); }
     });
     return () => listener.subscription.unsubscribe();
   }, [loadData]);
@@ -356,6 +356,7 @@ function App() {
   };
 
   const toggleLike = async (post: Post) => {
+    if (post.is_demo || post.id.startsWith('demo-')) { notify('This is a sample preview. Likes become active on published showroom posts.'); return; }
     if (!session || !db) { setShowAuth(true); return; }
     const wasLiked = liked.includes(post.id);
     setLiked(old => wasLiked ? old.filter(id => id !== post.id) : [...old, post.id]);
@@ -366,6 +367,7 @@ function App() {
   };
 
   const addComment = async (post: Post, body: string) => {
+    if (post.is_demo || post.id.startsWith('demo-')) throw new Error('This is a sample preview. Comments activate on published showroom posts.');
     if (!session || !db) { setShowAuth(true); throw new Error('Sign in to leave a comment.'); }
     const { error } = await db.from('post_comments').insert({ post_id: post.id, user_id: session.user.id, body: body.trim() });
     if (error) throw error;
@@ -411,6 +413,7 @@ function App() {
   };
 
   const toggleSaved = async (vehicle: Vehicle) => {
+    if (vehicle.id.startsWith('demo-')) { notify('This is a sample vehicle preview. Shortlists activate on live showroom stock.'); return; }
     if (!session || !db) { setShowAuth(true); return; }
     const exists = savedVehicleIds.includes(vehicle.id);
     setSavedVehicleIds(old => exists ? old.filter(id => id !== vehicle.id) : [...old, vehicle.id]);
@@ -438,11 +441,11 @@ function App() {
       <div className="topbar-inner"><Brand onClick={() => nav('home')}/>
         <nav className="desktop-nav">{menuItems.map(item => <button key={item.id} className={screen === item.id ? 'active' : ''} onClick={() => nav(item.id)}>{item.label}</button>)}</nav>
         <div className="topbar-actions"><button className="header-icon" onClick={() => nav('orders')} aria-label="Orders"><ClipboardList size={19}/></button><button className="header-icon" onClick={() => setShowSaved(v => !v)} aria-label="Saved vehicles"><Heart size={19}/></button>
-          {session ? <div className="account-wrap"><button className="account-button" onClick={() => setShowAccountMenu(v => !v)}><span className="avatar avatar-user">{(profile?.full_name || 'M').charAt(0).toUpperCase()}</span><span className="account-name">{profile?.full_name || 'My account'}</span><ChevronDown size={14}/></button>{showAccountMenu && <div className="account-menu"><button onClick={() => nav('account')}><CircleUserRound size={16}/> My account</button><button onClick={() => nav('orders')}><ClipboardList size={16}/> My orders</button>{isStaff && <button onClick={() => nav('admin')}><LayoutGrid size={16}/> Staff studio</button>}<button onClick={signOut}><LogOut size={16}/> Sign out</button></div>}</div> : <button className="btn btn-primary btn-signin" onClick={() => setShowAuth(true)}>Sign in <ArrowRight size={15}/></button>}
+          {session ? <div className="account-wrap"><button className="account-button" onClick={() => setShowAccountMenu(v => !v)}><span className="avatar avatar-user">{(profile?.full_name || 'M').charAt(0).toUpperCase()}</span><span className="account-name">{profile?.full_name || 'My account'}</span><ChevronDown size={14}/></button>{showAccountMenu && <div className="account-menu"><button onClick={() => nav('account')}><CircleUserRound size={16}/> My account</button><button onClick={() => nav('orders')}><ClipboardList size={16}/> My orders</button><button onClick={() => setShowSaved(true)}><Heart size={16}/> Saved vehicles</button>{isStaff && <button onClick={() => nav('admin')}><LayoutGrid size={16}/> Staff studio</button>}<button onClick={signOut}><LogOut size={16}/> Sign out</button></div>}</div> : <button className="btn btn-primary btn-signin" onClick={() => setShowAuth(true)}>Sign in <ArrowRight size={15}/></button>}
           <button className="mobile-menu-button" onClick={() => setMobileMenu(v => !v)} aria-label="Open navigation">{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
       </div>
-      {mobileMenu && <div className="mobile-menu">{menuItems.map(item => <button key={item.id} onClick={() => nav(item.id)}>{<item.icon size={18}/>} {item.label}</button>)}<button onClick={() => nav('orders')}><ClipboardList size={18}/> Orders & deliveries</button><button onClick={() => session ? nav('account') : setShowAuth(true)}><CircleUserRound size={18}/> Account</button></div>}
+      {mobileMenu && <div className="mobile-menu">{menuItems.map(item => <button key={item.id} onClick={() => nav(item.id)}>{<item.icon size={18}/>} {item.label}</button>)}<button onClick={() => nav('orders')}><ClipboardList size={18}/> Orders & deliveries</button><button onClick={() => setShowSaved(true)}><Heart size={18}/> Saved vehicles</button><button onClick={() => session ? nav('account') : setShowAuth(true)}><CircleUserRound size={18}/> Account</button></div>}
     </header>
 
     <main>
@@ -452,7 +455,7 @@ function App() {
       {screen === 'imports' && <ImportsScreen user={profile} imports={imports} onNeedAuth={() => setShowAuth(true)} onSubmit={sendImport} onOpenForm={() => profile ? setShowImportForm(true) : setShowAuth(true)}/>}
       {screen === 'trade' && <TradeScreen user={profile} onOpenForm={() => profile ? setShowTradeForm(true) : setShowAuth(true)} onNav={nav}/>}
       {screen === 'orders' && <OrdersScreen user={profile} orders={orders} onNeedAuth={() => setShowAuth(true)} onNav={nav} onPay={sendPayment}/>}
-      {screen === 'account' && <AccountScreen user={profile} orders={orders} imports={imports} configured={configured} onSignIn={() => setShowAuth(true)} onSignOut={signOut} onNav={nav} isStaff={isStaff}/>}
+      {screen === 'account' && <AccountScreen user={profile} orders={orders} imports={imports} savedCount={savedVehicleIds.length} configured={configured} onSignIn={() => setShowAuth(true)} onSignOut={signOut} onNav={nav} onSaved={() => setShowSaved(true)} isStaff={isStaff}/>}
       {screen === 'admin' && <AdminScreen user={profile} vehicles={vehicles} onRefresh={loadData} onToast={notify}/>}
     </main>
 
@@ -475,7 +478,7 @@ function HomeScreen({ vehicles, posts, savedVehicleIds, onSave, onNav, onEnquire
       <div className="hero-visual"><img src={IMAGE.mazda} alt="Premium car in the showroom" /><div className="hero-stamp"><strong>150</strong><span>POINT<br/>INSPECTION</span></div><div className="hero-caption"><small>THE MERCPOINT STANDARD</small><b>Confidence, before the keys.</b></div></div>
     </section>
 
-    <section className="proof-strip"><div><strong>14+</strong><span>Years sourcing in Kenya</span></div><div><strong>400+</strong><span>Vehicles delivered</span></div><div><strong>150-pt</strong><span>Inspection on every unit</span></div><div><strong>24 hrs</strong><span>Trade-in valuation target</span></div></section>
+    <section className="proof-strip"><div><strong>14+</strong><span>Years sourcing in Kenya</span></div><div><strong>400+</strong><span>Vehicles delivered</span></div><div><strong>150-pt</strong><span>Inspection on every unit</span></div><div><strong>Trade-ins</strong><span>Valuation requests available</span></div></section>
 
     <div className="section-heading"><div><small>THE SHOWROOM</small><h2>Fresh from the yard.</h2><p>Browse the cars currently featured by Mercpoint.</p></div><button className="text-action" onClick={() => onNav('sales')}>View all stock <ArrowRight size={16}/></button></div>
     <div className="vehicle-grid home-vehicle-grid">{vehicles.slice(0, 3).map(v => <VehicleCard key={v.id} vehicle={v} saved={savedVehicleIds.includes(v.id)} onSave={() => onSave(v)} onEnquire={onEnquire}/>) }</div>
@@ -493,7 +496,7 @@ function LiveScreen({ posts, vehicles, user, liked, onPost, onNeedAuth, onLike, 
   const categories = ['For you', 'New arrivals', 'Walkarounds', 'Sold & delivered', 'Offers'];
   const [active, setActive] = useState('For you');
   const visiblePosts = posts.filter(p => active === 'For you' || feedCategoryMatch(p.category, active));
-  return <div className="page-shell live-screen"><div className="live-title-row"><div><small>THE SHOWROOM, IN REAL TIME</small><h1>Live from Mercpoint.</h1><p>Vehicle reveals, buyer questions, walkarounds and delivery moments.</p></div><span className="live-now"><span/> LIVE SHOWROOM</span></div><div className="feed-layout"><div className="feed-main"><PostComposer user={user} onPost={onPost} onNeedAuth={onNeedAuth}/><div className="feed-tabs">{categories.map(c => <button key={c} className={active === c ? 'active' : ''} onClick={() => setActive(c)}>{c}</button>)}</div>{visiblePosts.length ? visiblePosts.map(p => <FeedCard key={p.id} post={p} liked={liked.includes(p.id)} onLike={() => onLike(p)} onComment={c => onComment(p, c)} onEnquire={() => { const linked = p.vehicle_id ? vehicles.find(v => v.id === p.vehicle_id) : null; const match = linked || vehicles.find(v => (p.vehicle || '').includes(v.make + ' ' + v.model)); if (match) onEnquire(match); }}/>) : <div className="empty-state"><Camera size={30}/><strong>The next showroom story is coming.</strong><p>New arrivals, videos and customer handovers will appear here.</p></div>}</div><aside className="feed-side"><div className="side-card side-live"><div className="side-live-head"><span className="live-dot"/> SHOWROOM DESK</div><h3>Talk to the team.</h3><p>Questions about a car, viewing or payment terms? Reach a real Mercpoint sales representative.</p><a href="https://wa.me/254729321412" target="_blank" rel="noreferrer" className="btn btn-dark btn-wide"><MessageCircle size={15}/> WhatsApp sales</a><a href="tel:+254729321412" className="side-phone"><Phone size={14}/> +254 729 321 412</a></div><div className="side-card"><small>BUY WITH CLARITY</small><h3>Before you decide.</h3><ul><li><ShieldCheck/> Ask for the inspection dossier.</li><li><FileCheck2/> Confirm logbook and clearance.</li><li><CalendarDays/> Book an in-person viewing.</li></ul><a href="https://mercpoint.com/stock" target="_blank" rel="noreferrer">See current website stock <ArrowRight size={13}/></a></div><div className="side-card side-offer"><small>READY TO UPGRADE?</small><h3>Get a trade-in valuation.</h3><p>Put your current vehicle towards the next one.</p><a href="#trade" onClick={e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('mercpoint:navigate', { detail: 'trade' })); }}>Start here <ArrowRight size={13}/></a></div></aside></div></div>;
+  return <div className="page-shell live-screen"><div className="live-title-row"><div><small>THE SHOWROOM, IN REAL TIME</small><h1>Live from Mercpoint.</h1><p>Vehicle reveals, buyer questions, walkarounds and delivery moments.</p></div><span className="live-now"><span/> LIVE SHOWROOM</span></div><div className="feed-layout"><div className="feed-main"><PostComposer user={user} onPost={onPost} onNeedAuth={onNeedAuth}/><div className="feed-tabs">{categories.map(c => <button key={c} className={active === c ? 'active' : ''} onClick={() => setActive(c)}>{c}</button>)}</div>{visiblePosts.length ? visiblePosts.map(p => <FeedCard key={p.id} post={p} liked={liked.includes(p.id)} onLike={() => onLike(p)} onComment={c => onComment(p, c)} onEnquire={() => { const linked = p.vehicle_id ? vehicles.find(v => v.id === p.vehicle_id) : null; const match = linked || vehicles.find(v => { const label = (p.vehicle || '').toLowerCase(); return label.includes(v.make.toLowerCase()) && label.includes(v.model.toLowerCase().split(' ')[0]); }); if (match) onEnquire(match); }}/>) : <div className="empty-state"><Camera size={30}/><strong>The next showroom story is coming.</strong><p>New arrivals, videos and customer handovers will appear here.</p></div>}</div><aside className="feed-side"><div className="side-card side-live"><div className="side-live-head"><span className="live-dot"/> SHOWROOM DESK</div><h3>Talk to the team.</h3><p>Questions about a car, viewing or payment terms? Reach a real Mercpoint sales representative.</p><a href="https://wa.me/254729321412" target="_blank" rel="noreferrer" className="btn btn-dark btn-wide"><MessageCircle size={15}/> WhatsApp sales</a><a href="tel:+254729321412" className="side-phone"><Phone size={14}/> +254 729 321 412</a></div><div className="side-card"><small>BUY WITH CLARITY</small><h3>Before you decide.</h3><ul><li><ShieldCheck/> Ask for the inspection dossier.</li><li><FileCheck2/> Confirm logbook and clearance.</li><li><CalendarDays/> Book an in-person viewing.</li></ul><a href="https://mercpoint.com/stock" target="_blank" rel="noreferrer">See current website stock <ArrowRight size={13}/></a></div><div className="side-card side-offer"><small>READY TO UPGRADE?</small><h3>Get a trade-in valuation.</h3><p>Put your current vehicle towards the next one.</p><a href="#trade" onClick={e => { e.preventDefault(); window.dispatchEvent(new CustomEvent('mercpoint:navigate', { detail: 'trade' })); }}>Start here <ArrowRight size={13}/></a></div></aside></div></div>;
 }
 
 function feedCategoryMatch(category: string, selected: string) {
@@ -547,9 +550,9 @@ function OrdersScreen({ user, orders, onNeedAuth, onNav, onPay }: { user: Profil
     <div className="payment-panel"><div><small>PAYMENT METHODS</small><h3>Choose a clear route.</h3><p>Cash, M-Pesa, bank transfer, hire purchase and bank/SACCO financing are recorded against a confirmed order.</p></div><div className="payment-methods"><span><Wallet/> M-Pesa</span><span><Settings/> Bank</span><span><FileCheck2/> Hire purchase</span><span><ArrowDownRight/> SACCO</span></div></div></div>;
 }
 
-function AccountScreen({ user, orders, imports, configured, onSignIn, onSignOut, onNav, isStaff }: { user: Profile | null; orders: any[]; imports: any[]; configured: boolean; onSignIn: () => void; onSignOut: () => void; onNav: (s: Screen) => void; isStaff: boolean }) {
+function AccountScreen({ user, orders, imports, savedCount, configured, onSignIn, onSignOut, onNav, onSaved, isStaff }: { user: Profile | null; orders: any[]; imports: any[]; savedCount: number; configured: boolean; onSignIn: () => void; onSignOut: () => void; onNav: (s: Screen) => void; onSaved: () => void; isStaff: boolean }) {
   if (!user) return <div className="page-shell centered-page"><div className="account-welcome"><div className="avatar avatar-large"><CircleUserRound/></div><small>YOUR MERCPOINT ACCOUNT</small><h1>Everything about your next car.</h1><p>Sign in to save vehicles, follow enquiries, track orders and get delivery updates.</p><button className="btn btn-primary" onClick={onSignIn}>Sign in / Create account <ArrowRight size={16}/></button></div></div>;
-  return <div className="page-shell account-screen"><div className="account-header"><div className="avatar avatar-large">{(user.full_name || 'M').charAt(0).toUpperCase()}</div><div><small>ACCOUNT OVERVIEW</small><h1>{user.full_name || 'Mercpoint customer'}</h1><p>{user.role || 'customer'} account · {configured ? 'Secure account connected' : 'Preview mode'}</p></div><button className="btn btn-outline" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div><div className="account-stat-grid"><div><strong>{orders.length}</strong><span>Orders</span></div><div><strong>{imports.length}</strong><span>Import requests</span></div><div><strong>0</strong><span>Saved vehicles</span></div></div><div className="account-action-grid"><button onClick={() => onNav('orders')}><ClipboardList/><strong>Orders & deliveries</strong><span>Follow each confirmed step.</span></button><button onClick={() => onNav('imports')}><Globe2/><strong>Import requests</strong><span>Review sourcing enquiries.</span></button><button onClick={() => onNav('trade')}><ArrowDownRight/><strong>Trade-in valuation</strong><span>Upgrade with your current car.</span></button>{isStaff && <button onClick={() => onNav('admin')}><LayoutGrid/><strong>Staff studio</strong><span>Manage stock and feed.</span></button>}</div></div>;
+  return <div className="page-shell account-screen"><div className="account-header"><div className="avatar avatar-large">{(user.full_name || 'M').charAt(0).toUpperCase()}</div><div><small>ACCOUNT OVERVIEW</small><h1>{user.full_name || 'Mercpoint customer'}</h1><p>{user.role || 'customer'} account · {configured ? 'Secure account connected' : 'Preview mode'}</p></div><button className="btn btn-outline" onClick={onSignOut}><LogOut size={15}/> Sign out</button></div><div className="account-stat-grid"><div><strong>{orders.length}</strong><span>Orders</span></div><div><strong>{imports.length}</strong><span>Import requests</span></div><div><strong>{savedCount}</strong><span>Saved vehicles</span></div></div><div className="account-action-grid"><button onClick={() => onNav('orders')}><ClipboardList/><strong>Orders & deliveries</strong><span>Follow each confirmed step.</span></button><button onClick={() => onNav('imports')}><Globe2/><strong>Import requests</strong><span>Review sourcing enquiries.</span></button><button onClick={() => onNav('trade')}><ArrowDownRight/><strong>Trade-in valuation</strong><span>Upgrade with your current car.</span></button><button onClick={onSaved}><Heart/><strong>Saved vehicles</strong><span>Open your personal shortlist.</span></button>{isStaff && <button onClick={() => onNav('admin')}><LayoutGrid/><strong>Staff studio</strong><span>Manage stock and feed.</span></button>}</div></div>;
 }
 
 function AdminScreen({ user, vehicles, onRefresh, onToast }: { user: Profile | null; vehicles: Vehicle[]; onRefresh: () => void; onToast: (s: string) => void }) {

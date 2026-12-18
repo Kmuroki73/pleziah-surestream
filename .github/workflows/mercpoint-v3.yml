@@ -18,7 +18,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Apply compatible dependency security updates
-        run: npm audit fix
+        run: npm audit fix || echo "::warning::npm audit fix could not resolve every advisory without breaking changes; the audit report below records the remaining issues."
       - name: Commit refreshed dependency lockfile
         run: |
           if ! git diff --quiet -- package-lock.json; then
