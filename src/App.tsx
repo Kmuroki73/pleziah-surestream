@@ -197,6 +197,16 @@ function FeedCard({ post, liked, onLike, onComment, onEnquire }: { post: Post; l
   const [comment, setComment] = useState('');
   const [showComment, setShowComment] = useState(false);
   const [notice, setNotice] = useState('');
+  const [commentRows, setCommentRows] = useState<any[]>([]);
+  const [loadingComments, setLoadingComments] = useState(false);
+  const loadComments = useCallback(async () => {
+    if (!db || post.id.startsWith('demo-')) { setCommentRows([]); return; }
+    setLoadingComments(true);
+    const result = await db.from('post_comments').select('id,body,created_at,profiles!post_comments_user_id_fkey(full_name)').eq('post_id', post.id).order('created_at', { ascending: true }).limit(20);
+    if (!result.error && result.data) setCommentRows(result.data);
+    setLoadingComments(false);
+  }, [post.id]);
+  useEffect(() => { if (showComment) loadComments(); }, [showComment, loadComments]);
   const share = async () => {
     const text = post.caption + ' — Mercpoint Motors';
     if (navigator.share) { try { await navigator.share({ title: 'Mercpoint Motors', text, url: window.location.href }); } catch { /* dismissed */ } }
@@ -204,7 +214,7 @@ function FeedCard({ post, liked, onLike, onComment, onEnquire }: { post: Post; l
   };
   const sendComment = async (e: FormEvent) => {
     e.preventDefault(); if (!comment.trim()) return;
-    try { await onComment(comment); setComment(''); setNotice('Comment added.'); }
+    try { await onComment(comment); setComment(''); await loadComments(); setNotice('Comment added.'); }
     catch (err: any) { setNotice(err?.message || 'Sign in to comment.'); }
   };
   return <article className="feed-card">
@@ -213,17 +223,16 @@ function FeedCard({ post, liked, onLike, onComment, onEnquire }: { post: Post; l
     {post.vehicle && <button className="linked-vehicle" onClick={onEnquire}><CarFront size={14}/>{post.vehicle}<span>Ask about this car <ArrowRight size={13}/></span></button>}
     {post.is_demo && <div className="preview-disclaimer">SAMPLE FEED PREVIEW · ILLUSTRATIVE IMAGERY</div>}<MediaStage media={post.media} title={post.caption}/>
     <div className="feed-actions"><button className={liked ? 'liked' : ''} onClick={onLike}><Heart size={19} fill={liked ? 'currentColor' : 'none'}/><span>{compact((post.likes || 0) + (liked ? 1 : 0))}</span></button><button onClick={() => setShowComment(v => !v)}><MessageCircle size={19}/><span>{compact(post.comments)}</span></button><button onClick={share}><Share2 size={18}/><span>Share</span></button><button className="feed-bookmark" onClick={onEnquire}><Bookmark size={18}/></button></div>
-    {showComment && <form className="comment-form" onSubmit={sendComment}><input value={comment} onChange={e => setComment(e.target.value)} placeholder="Ask a question or leave a comment…"/><button aria-label="Send comment"><Send size={16}/></button></form>}
+    {showComment && <div className="comment-panel">{loadingComments && <div className="comment-loading">Loading conversation…</div>}{commentRows.map(row => <div className="comment-row" key={row.id}><div className="comment-avatar">{(row.profiles?.full_name || 'M').charAt(0).toUpperCase()}</div><div><strong>{row.profiles?.full_name || 'Mercpoint member'}</strong><p>{row.body}</p><small>{timeAgo(row.created_at)}</small></div></div>)}{!loadingComments && !commentRows.length && <div className="comment-loading">{post.is_demo ? 'Sample post comments will appear when the live feed is connected.' : 'No comments yet. Start the conversation.'}</div>}<form className="comment-form" onSubmit={sendComment}><input value={comment} onChange={e => setComment(e.target.value)} placeholder="Ask a question or leave a comment…"/><button aria-label="Send comment"><Send size={16}/></button></form></div>}
     {notice && <div className="inline-notice">{notice}</div>}
   </article>;
 }
 
-function VehicleCard({ vehicle, onEnquire }: { vehicle: Vehicle; onEnquire: (v: Vehicle) => void }) {
-  const [saved, setSaved] = useState(false);
+function VehicleCard({ vehicle, saved, onSave, onEnquire }: { vehicle: Vehicle; saved: boolean; onSave: () => void; onEnquire: (v: Vehicle) => void }) {
   const img = vehicle.image_url || vehicle.media?.find(m => m.type === 'image')?.url || IMAGE.suv;
   return <article className="vehicle-card">
     <div className="vehicle-photo"><img src={img} alt={vehicle.year + ' ' + vehicle.make + ' ' + vehicle.model} loading="lazy"/><span className="stock-pill"><span/> {vehicle.id.startsWith('demo-') ? 'Featured stock preview' : vehicle.status === 'reserved' ? 'Reserved' : 'Showroom stock'}</span>
-      {vehicle.id.startsWith('demo-') && <span className="illustrative-pill">ILLUSTRATIVE PHOTO</span>}<button className={'save-car ' + (saved ? 'saved' : '')} onClick={() => setSaved(v => !v)} aria-label="Save vehicle"><Heart size={18} fill={saved ? 'currentColor' : 'none'}/></button><span className="inspection-pill"><ShieldCheck size={13}/> {vehicle.inspection_score ? vehicle.inspection_score + '-PT CHECK' : 'INSPECTION ON REQUEST'}</span></div>
+      {vehicle.id.startsWith('demo-') && <span className="illustrative-pill">ILLUSTRATIVE PHOTO</span>}<button className={'save-car ' + (saved ? 'saved' : '')} onClick={onSave} aria-label="Save vehicle"><Heart size={18} fill={saved ? 'currentColor' : 'none'}/></button><span className="inspection-pill"><ShieldCheck size={13}/> {vehicle.inspection_score ? vehicle.inspection_score + '-PT CHECK' : 'INSPECTION ON REQUEST'}</span></div>
     <div className="vehicle-details"><div className="vehicle-year">{vehicle.year} · {vehicle.body_type || 'PREMIUM'}</div><h3>{vehicle.make} {vehicle.model}</h3><div className="vehicle-specs"><span><Gauge size={14}/>{compact(vehicle.mileage_km)} km</span><span><Fuel size={14}/>{vehicle.fuel_type}</span><span><Settings size={14}/>{vehicle.transmission}</span></div><div className="vehicle-price-row"><strong>{money(vehicle.price_kes)}</strong><span><CheckCircle2 size={13}/> {vehicle.kra_cleared ? 'KRA cleared' : 'Documents to confirm'}</span></div><button className="btn btn-dark btn-wide" onClick={() => onEnquire(vehicle)}>View details & enquire <ArrowRight size={16}/></button></div>
   </article>;
 }
@@ -260,6 +269,7 @@ function App() {
   const [feedCategory, setFeedCategory] = useState('For you');
   const [orders, setOrders] = useState<any[]>([]);
   const [imports, setImports] = useState<any[]>([]);
+  const [savedVehicleIds, setSavedVehicleIds] = useState<string[]>([]);
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -303,12 +313,16 @@ function App() {
     const { data } = await db.from('profiles').select('id,full_name,avatar_url,role').eq('id', id).maybeSingle();
     setProfile(data || { id, full_name: 'Mercpoint customer', role: 'customer' });
     loadData();
-    const [o, im] = await Promise.all([
+    const [o, im, saved, userLikes] = await Promise.all([
       db.from('orders').select('id,order_number,status,total_kes,created_at,vehicle_label,payment_records(id,method,amount_kes,transaction_reference,status,submitted_at),deliveries(id,delivery_address,delivery_phone,scheduled_at,status,tracking_note)').eq('user_id', id).order('created_at', { ascending: false }),
-      db.from('import_requests').select('id,make,model,origin_country,status,created_at').eq('user_id', id).order('created_at', { ascending: false })
+      db.from('import_requests').select('id,make,model,origin_country,status,created_at').eq('user_id', id).order('created_at', { ascending: false }),
+      db.from('saved_vehicles').select('vehicle_id').eq('user_id', id),
+      db.from('post_likes').select('post_id').eq('user_id', id)
     ]);
     if (!o.error && o.data) setOrders(o.data);
     if (!im.error && im.data) setImports(im.data);
+    if (!saved.error && saved.data) setSavedVehicleIds(saved.data.map((row: any) => row.vehicle_id));
+    if (!userLikes.error && userLikes.data) setLiked(userLikes.data.map((row: any) => row.post_id));
   };
 
   useEffect(() => { loadData(); }, [loadData]);
@@ -396,7 +410,20 @@ function App() {
     setShowTradeForm(false);
   };
 
-  const signOut = async () => { if (db) await db.auth.signOut(); setSession(null); setProfile(null); setOrders([]); setImports([]); setShowAccountMenu(false); notify('You are signed out.'); };
+  const toggleSaved = async (vehicle: Vehicle) => {
+    if (!session || !db) { setShowAuth(true); return; }
+    const exists = savedVehicleIds.includes(vehicle.id);
+    setSavedVehicleIds(old => exists ? old.filter(id => id !== vehicle.id) : [...old, vehicle.id]);
+    const result = exists
+      ? await db.from('saved_vehicles').delete().eq('user_id', session.user.id).eq('vehicle_id', vehicle.id)
+      : await db.from('saved_vehicles').insert({ user_id: session.user.id, vehicle_id: vehicle.id });
+    if (result.error) {
+      setSavedVehicleIds(old => exists ? [...old, vehicle.id] : old.filter(id => id !== vehicle.id));
+      notify(result.error.message);
+    }
+  };
+
+  const signOut = async () => { if (db) await db.auth.signOut(); setSession(null); setProfile(null); setOrders([]); setImports([]); setSavedVehicleIds([]); setLiked([]); setShowAccountMenu(false); notify('You are signed out.'); };
 
   const menuItems: { id: Screen; label: string; icon: any }[] = [
     { id: 'home', label: 'Discover', icon: Compass },
@@ -419,9 +446,9 @@ function App() {
     </header>
 
     <main>
-      {screen === 'home' && <HomeScreen vehicles={vehicles} posts={posts} onNav={nav} onEnquire={setSelectedVehicle} onSignIn={() => setShowAuth(true)}/>}
+      {screen === 'home' && <HomeScreen vehicles={vehicles} posts={posts} savedVehicleIds={savedVehicleIds} onSave={toggleSaved} onNav={nav} onEnquire={setSelectedVehicle} onSignIn={() => setShowAuth(true)}/>}
       {screen === 'live' && <LiveScreen posts={posts} vehicles={vehicles} user={profile} liked={liked} onPost={createPost} onNeedAuth={() => setShowAuth(true)} onLike={toggleLike} onComment={addComment} onEnquire={v => setSelectedVehicle(v)}/>}
-      {screen === 'sales' && <SalesScreen vehicles={filteredVehicles} makes={availableMakes} make={make} setMake={setMake} query={query} setQuery={setQuery} onEnquire={setSelectedVehicle} onNav={nav}/>}
+      {screen === 'sales' && <SalesScreen vehicles={filteredVehicles} makes={availableMakes} make={make} setMake={setMake} query={query} setQuery={setQuery} savedVehicleIds={savedVehicleIds} onSave={toggleSaved} onEnquire={setSelectedVehicle} onNav={nav}/>}
       {screen === 'imports' && <ImportsScreen user={profile} imports={imports} onNeedAuth={() => setShowAuth(true)} onSubmit={sendImport} onOpenForm={() => profile ? setShowImportForm(true) : setShowAuth(true)}/>}
       {screen === 'trade' && <TradeScreen user={profile} onOpenForm={() => profile ? setShowTradeForm(true) : setShowAuth(true)} onNav={nav}/>}
       {screen === 'orders' && <OrdersScreen user={profile} orders={orders} onNeedAuth={() => setShowAuth(true)} onNav={nav} onPay={sendPayment}/>}
@@ -436,12 +463,12 @@ function App() {
     {selectedVehicle && <EnquiryModal vehicle={selectedVehicle} user={profile} onClose={() => setSelectedVehicle(null)} onNeedAuth={() => setShowAuth(true)} onSubmit={submitEnquiry}/>}
     {showImportForm && <ImportRequestModal onClose={() => setShowImportForm(false)} onSubmit={sendImport}/>}
     {showTradeForm && <TradeInModal onClose={() => setShowTradeForm(false)} onSubmit={sendTradeIn}/>}
-    {showSaved && <SavedPanel onClose={() => setShowSaved(false)} vehicles={vehicles.slice(0, 4)} onEnquire={v => { setShowSaved(false); setSelectedVehicle(v); }}/>}
+    {showSaved && <SavedPanel onClose={() => setShowSaved(false)} vehicles={vehicles.filter(v => savedVehicleIds.includes(v.id))} onEnquire={v => { setShowSaved(false); setSelectedVehicle(v); }}/>}
     {toast && <div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
   </div>;
 }
 
-function HomeScreen({ vehicles, posts, onNav, onEnquire, onSignIn }: { vehicles: Vehicle[]; posts: Post[]; onNav: (s: Screen) => void; onEnquire: (v: Vehicle) => void; onSignIn: () => void }) {
+function HomeScreen({ vehicles, posts, savedVehicleIds, onSave, onNav, onEnquire, onSignIn }: { vehicles: Vehicle[]; posts: Post[]; savedVehicleIds: string[]; onSave: (v: Vehicle) => void; onNav: (s: Screen) => void; onEnquire: (v: Vehicle) => void; onSignIn: () => void }) {
   return <div className="page-shell home-screen">
     <section className="hero-showroom">
       <div className="hero-copy"><div className="eyebrow"><span className="live-dot"/> THE MOMBASA SHOWROOM · ONLINE</div><h1>Find the car.<br/><em>Feel the drive.</em></h1><p>Real showroom stock, real inspection reports and a team that helps you get the keys — without the guesswork.</p><div className="hero-buttons"><button className="btn btn-light" onClick={() => onNav('sales')}>Explore showroom <ArrowRight size={16}/></button><button className="btn btn-glass" onClick={() => onNav('live')}><Play size={15}/> Watch the showroom</button></div><div className="trust-row"><span><ShieldCheck size={15}/> 150-point inspected</span><span><FileCheck2 size={15}/> KRA cleared</span><span><KeyRound size={15}/> Logbook ready</span></div></div>
@@ -451,7 +478,7 @@ function HomeScreen({ vehicles, posts, onNav, onEnquire, onSignIn }: { vehicles:
     <section className="proof-strip"><div><strong>14+</strong><span>Years sourcing in Kenya</span></div><div><strong>400+</strong><span>Vehicles delivered</span></div><div><strong>150-pt</strong><span>Inspection on every unit</span></div><div><strong>24 hrs</strong><span>Trade-in valuation target</span></div></section>
 
     <div className="section-heading"><div><small>THE SHOWROOM</small><h2>Fresh from the yard.</h2><p>Browse the cars currently featured by Mercpoint.</p></div><button className="text-action" onClick={() => onNav('sales')}>View all stock <ArrowRight size={16}/></button></div>
-    <div className="vehicle-grid home-vehicle-grid">{vehicles.slice(0, 3).map(v => <VehicleCard key={v.id} vehicle={v} onEnquire={onEnquire}/>)}</div>
+    <div className="vehicle-grid home-vehicle-grid">{vehicles.slice(0, 3).map(v => <VehicleCard key={v.id} vehicle={v} saved={savedVehicleIds.includes(v.id)} onSave={() => onSave(v)} onEnquire={onEnquire}/>) }</div>
 
     <section className="social-promo"><div><small>THE MERCPOINT FEED</small><h2>See it move.<br/>Know what you’re buying.</h2><p>Walkarounds, new arrivals, feature tours, handovers and real showroom updates — all in one place.</p><button className="btn btn-primary" onClick={() => onNav('live')}>Enter the live feed <ArrowRight size={16}/></button></div><div className="promo-mosaic"><img src={IMAGE.suv} alt="Showroom vehicle"/><img src={IMAGE.interior} alt="Vehicle interior"/><span><Play size={17}/> Walkarounds & handovers</span></div></section>
 
@@ -479,8 +506,8 @@ function feedCategoryMatch(category: string, selected: string) {
   return c.includes('offer') || c.includes('promo');
 }
 
-function SalesScreen({ vehicles, makes, make, setMake, query, setQuery, onEnquire, onNav }: { vehicles: Vehicle[]; makes: string[]; make: string; setMake: (s: string) => void; query: string; setQuery: (s: string) => void; onEnquire: (v: Vehicle) => void; onNav: (s: Screen) => void }) {
-  return <div className="page-shell sales-screen"><div className="page-title-row"><div><small>THE PHYSICAL SHOWROOM</small><h1>Find your next drive.</h1><p>Browse featured showroom vehicles. Availability and final terms are confirmed by the team.</p></div><div className="stock-count"><strong>{vehicles.length.toString().padStart(2, '0')}</strong><span>FEATURED UNITS</span></div></div><div className="sales-filters"><label className="search-field"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search make, model or year…"/></label><label className="filter-select"><SlidersHorizontal size={16}/><select value={make} onChange={e => setMake(e.target.value)}>{makes.map(m => <option key={m}>{m}</option>)}</select></label><button className="filter-clear" onClick={() => { setQuery(''); setMake('All makes'); }}>Reset</button></div><div className="vehicle-grid">{vehicles.map(v => <VehicleCard key={v.id} vehicle={v} onEnquire={onEnquire}/>)}</div>{vehicles.length === 0 && <div className="empty-state"><CarFront size={30}/><strong>No matching vehicles.</strong><p>Try another search or ask the team to source the exact specification.</p><button className="btn btn-primary" onClick={() => onNav('imports')}>Request a vehicle <ArrowRight size={15}/></button></div>}<div className="stock-note"><ShieldCheck size={18}/><p><strong>Check before you commit.</strong> The website lists the showroom’s featured stock. Ask sales to confirm the vehicle is still available and request its inspection report before paying a deposit.</p></div></div>;
+function SalesScreen({ vehicles, makes, make, setMake, query, setQuery, savedVehicleIds, onSave, onEnquire, onNav }: { vehicles: Vehicle[]; makes: string[]; make: string; setMake: (s: string) => void; query: string; setQuery: (s: string) => void; savedVehicleIds: string[]; onSave: (v: Vehicle) => void; onEnquire: (v: Vehicle) => void; onNav: (s: Screen) => void }) {
+  return <div className="page-shell sales-screen"><div className="page-title-row"><div><small>THE PHYSICAL SHOWROOM</small><h1>Find your next drive.</h1><p>Browse featured showroom vehicles. Availability and final terms are confirmed by the team.</p></div><div className="stock-count"><strong>{vehicles.length.toString().padStart(2, '0')}</strong><span>FEATURED UNITS</span></div></div><div className="sales-filters"><label className="search-field"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search make, model or year…"/></label><label className="filter-select"><SlidersHorizontal size={16}/><select value={make} onChange={e => setMake(e.target.value)}>{makes.map(m => <option key={m}>{m}</option>)}</select></label><button className="filter-clear" onClick={() => { setQuery(''); setMake('All makes'); }}>Reset</button></div><div className="vehicle-grid">{vehicles.map(v => <VehicleCard key={v.id} vehicle={v} saved={savedVehicleIds.includes(v.id)} onSave={() => onSave(v)} onEnquire={onEnquire}/>) }</div>{vehicles.length === 0 && <div className="empty-state"><CarFront size={30}/><strong>No matching vehicles.</strong><p>Try another search or ask the team to source the exact specification.</p><button className="btn btn-primary" onClick={() => onNav('imports')}>Request a vehicle <ArrowRight size={15}/></button></div>}<div className="stock-note"><ShieldCheck size={18}/><p><strong>Check before you commit.</strong> The website lists the showroom’s featured stock. Ask sales to confirm the vehicle is still available and request its inspection report before paying a deposit.</p></div></div>;
 }
 
 function ImportsScreen({ user, imports, onNeedAuth, onSubmit, onOpenForm }: { user: Profile | null; imports: any[]; onNeedAuth: () => void; onSubmit: (d: any) => Promise<void>; onOpenForm: () => void }) {
@@ -709,7 +736,7 @@ function TradeInModal({ onClose, onSubmit }: { onClose: () => void; onSubmit: (d
 }
 
 function SavedPanel({ onClose, vehicles, onEnquire }: { onClose: () => void; vehicles: Vehicle[]; onEnquire: (v: Vehicle) => void }) {
-  return <div className="drawer-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><aside className="saved-drawer"><div className="modal-head"><div><small>YOUR SHORTLIST</small><h2>Saved cars.</h2></div><IconButton label="Close" onClick={onClose}><X/></IconButton></div><p>Shortlist a car in the showroom to compare it later. This quick preview shows featured units.</p>{vehicles.map(v => <button className="saved-row" key={v.id} onClick={() => onEnquire(v)}><img src={v.image_url || IMAGE.suv} alt=""/><span><strong>{v.year} {v.make} {v.model}</strong><small>{money(v.price_kes)}</small></span><ArrowRight size={16}/></button>)}</aside></div>;
+  return <div className="drawer-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><aside className="saved-drawer"><div className="modal-head"><div><small>YOUR SHORTLIST</small><h2>Saved cars.</h2></div><IconButton label="Close" onClick={onClose}><X/></IconButton></div>{vehicles.length ? <>{vehicles.map(v => <button className="saved-row" key={v.id} onClick={() => onEnquire(v)}><img src={v.image_url || IMAGE.suv} alt=""/><span><strong>{v.year} {v.make} {v.model}</strong><small>{money(v.price_kes)}</small></span><ArrowRight size={16}/></button>)}</> : <div className="empty-state"><Heart size={28}/><strong>No saved vehicles yet.</strong><p>Use the heart on a vehicle card to add it to your shortlist.</p><button className="btn btn-outline" onClick={onClose}>Back to showroom</button></div>}</aside></div>;
 }
 
 export default App;

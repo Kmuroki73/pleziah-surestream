@@ -83,6 +83,13 @@ create table if not exists public.vehicles (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.saved_vehicles (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  vehicle_id uuid not null references public.vehicles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, vehicle_id)
+);
+
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -210,6 +217,7 @@ create table if not exists public.deliveries (
 );
 
 create index if not exists vehicles_status_created_idx on public.vehicles(status, created_at desc);
+create index if not exists saved_vehicles_vehicle_idx on public.saved_vehicles(vehicle_id);
 create index if not exists posts_public_created_idx on public.posts(is_public, created_at desc);
 create index if not exists posts_user_idx on public.posts(user_id);
 create index if not exists post_likes_post_idx on public.post_likes(post_id);
@@ -233,6 +241,7 @@ create index if not exists deliveries_user_idx on public.deliveries(user_id, cre
 alter table public.profiles enable row level security;
 alter table public.vehicles enable row level security;
 alter table public.posts enable row level security;
+alter table public.saved_vehicles enable row level security;
 alter table public.post_likes enable row level security;
 alter table public.post_comments enable row level security;
 alter table public.enquiries enable row level security;
@@ -275,6 +284,17 @@ drop policy if exists posts_update_owner_or_staff on public.posts;
 create policy posts_update_owner_or_staff on public.posts for update to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff())) with check (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
 drop policy if exists posts_delete_owner_or_staff on public.posts;
 create policy posts_delete_owner_or_staff on public.posts for delete to authenticated using (user_id = (select auth.uid()) or (select mercpoint_private.is_mercpoint_staff()));
+
+
+drop policy if exists saved_vehicles_read_own on public.saved_vehicles;
+create policy saved_vehicles_read_own on public.saved_vehicles
+for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists saved_vehicles_insert_own on public.saved_vehicles;
+create policy saved_vehicles_insert_own on public.saved_vehicles
+for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists saved_vehicles_delete_own on public.saved_vehicles;
+create policy saved_vehicles_delete_own on public.saved_vehicles
+for delete to authenticated using (user_id = (select auth.uid()));
 
 drop policy if exists post_likes_public_read on public.post_likes;
 create policy post_likes_public_read on public.post_likes for select to anon, authenticated using (true);
@@ -350,6 +370,7 @@ create policy mercpoint_media_owner_delete on storage.objects for delete to auth
 grant select on public.profiles, public.vehicles, public.posts, public.post_likes, public.post_comments to anon, authenticated;
 grant insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.vehicles, public.posts, public.post_likes, public.post_comments to authenticated;
+grant select, insert, delete on public.saved_vehicles to authenticated;
 grant select, insert, update on public.enquiries, public.import_requests, public.trade_ins, public.orders, public.payment_records, public.deliveries to authenticated;
 
 -- Starter catalogue uses actual featured-stock details from the public Mercpoint
