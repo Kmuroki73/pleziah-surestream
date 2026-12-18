@@ -15,6 +15,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > /tmp/mercpoint-npm-audit.json || true
+          node -e 'const a=require("/tmp/mercpoint-npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities || {})) { const via=(v.via || []).map(x => typeof x === "string" ? x : x.title); console.log(v.severity + " " + name + " direct=" + v.isDirect + " fix=" + JSON.stringify(v.fixAvailable) + " via=" + via.join("; ")); }'
       - name: Type-check Mercpoint app
         run: npm run typecheck
       - name: Build Mercpoint dist
