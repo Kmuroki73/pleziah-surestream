@@ -607,16 +607,25 @@ function AdminScreen({ user, vehicles, onRefresh, onToast }: { user: Profile | n
   };
   const convertLead = async (lead: any) => {
     if (!db) return;
+    const agreedPrice = Number(leadPrices[lead.id] || 0);
+    if (!Number.isFinite(agreedPrice) || agreedPrice <= 0) {
+      onToast('Enter the agreed sale price in KES before creating the order.');
+      return;
+    }
     setSavingId(lead.id);
     const create = await db.from('orders').insert({
       user_id: lead.user_id, enquiry_id: lead.id, vehicle_id: lead.vehicle_id,
       vehicle_label: lead.vehicle_label || 'Vehicle purchase enquiry',
       payment_method: lead.purchase_method,
-      total_kes: leadPrices[lead.id] ? Number(leadPrices[lead.id]) : null,
+      total_kes: agreedPrice,
       status: 'pending_agreement'
     });
     if (create.error) onToast(create.error.message);
     else {
+      if (lead.vehicle_id) {
+        const stock = await db.from('vehicles').update({ status: 'reserved' }).eq('id', lead.vehicle_id).eq('status', 'available');
+        if (stock.error) onToast('Order created, but vehicle reservation needs a manual stock check: ' + stock.error.message);
+      }
       const update = await db.from('enquiries').update({ status: 'converted' }).eq('id', lead.id);
       if (update.error) onToast('Order created, but lead status was not updated: ' + update.error.message);
       else onToast('Enquiry converted into a tracked order.');
@@ -653,6 +662,10 @@ function AdminScreen({ user, vehicles, onRefresh, onToast }: { user: Profile | n
     const { error } = await db.from('orders').update({ status }).eq('id', order.id);
     if (error) onToast(error.message);
     else {
+      if (status === 'cancelled' && order.vehicle_id) {
+        const stock = await db.from('vehicles').update({ status: 'available' }).eq('id', order.vehicle_id).eq('status', 'reserved');
+        if (stock.error) onToast('Order cancelled, but stock needs a manual availability check: ' + stock.error.message);
+      }
       if (status === 'delivered' && order.vehicle_id) {
         const stock = await db.from('vehicles').update({ status: 'sold' }).eq('id', order.vehicle_id);
         if (stock.error) onToast('Order marked delivered, but vehicle stock was not updated: ' + stock.error.message);
