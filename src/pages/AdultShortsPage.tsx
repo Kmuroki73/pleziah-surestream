@@ -4,6 +4,7 @@ import { Bookmark, ExternalLink, Radio, RefreshCw, Share2, ShieldCheck, Sparkles
 import { supabase } from '../lib/supabase';
 import './AdultShortsPage.css';
 import { GITHUB_SHORTS } from '../data/githubShorts';
+import PleziahChatPanel from '../components/PleziahChatPanel';
 
 type ApiTag = string | { name?: string; slug?: string };
 type ApiVideo = {
@@ -127,6 +128,7 @@ export default function AdultShortsPage(){
  const activeLabel=sections.find(s=>'mode'in s&&s.mode===mode)?.label||'For You';
  const renderVideo=(v:FeedVideo,index:number)=>{
   const id=String(v.id??index),player=playerOf(v);
+  const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
   return <article className="ae-video-card" key={id}>
    <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id)} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
@@ -136,10 +138,11 @@ export default function AdultShortsPage(){
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
     {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:<small className="ae-ad-note">Original Pleziah video · served from the GitHub media library.</small>}
    </div>
+   <PleziahChatPanel videoId={id} initialModelId={modelIds[index%modelIds.length]}/>
   </article>;
  };
  return <main className="ae-page">
-  <header className="ae-site-header"><Link to="/" className="ae-site-brand"><b>P</b> PLEZIAH</Link><nav><Link to="/">Home</Link><Link to="/adult">Live</Link><Link to="/profile">Profile</Link></nav></header>
+  <header className="ae-site-header"><Link to="/" className="ae-site-brand"><b>P</b> PLEZIAH</Link><nav><Link to="/">Home</Link><Link to="/adult">Live</Link><Link to="/wallet">Wallet</Link><Link to="/profile">Profile</Link></nav></header>
   <nav className="ae-mobile-categories ae-categories-top" aria-label="Pleziah categories">{sections.map(s=>'to'in s?<Link key={s.label} to={s.to || '/adult'}>{s.label}</Link>:<button key={s.label} className={mode===s.mode?'active':''} onClick={()=>{setMode(s.mode!);setActiveTag('')}}>{s.label}</button>)}</nav>
   <div className="ae-topline"><div><span className="ae-kicker">PLEZIAH · DISCOVERY</span><h1>Find your next favourite.</h1></div><div className="ae-search"><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&load()} placeholder="Search videos, creators or tags"/><button onClick={()=>load(query,activeTag,mode,1,false)} disabled={loading}><RefreshCw size={15}/></button></div></div>
   <div className="ae-layout">

@@ -6,6 +6,7 @@ import ShortsCreatorPage from './pages/ShortsCreatorPage';
 import ChallengesPage from './pages/ChallengesPage';
 import ToysPage from './pages/ToysPage';
 import LibraryPage from './pages/LibraryPage';
+import PleziahWalletPage from './pages/PleziahWalletPage';
 import { PleziahPage } from './pages/PleziahHub';
 import PleziahSectionsNav from './components/PleziahSectionsNav';
 import './pleziah-v5.css';
@@ -18,6 +19,7 @@ function AppRoutes(){
     <Routes>
       <Route path="/central-admin/*" element={<AdminDashboard/>}/>
       <Route path="/dash/*" element={<AdminDashboard/>}/>
+      <Route path="/wallet" element={<PleziahWalletPage/>}/>
       <Route path="/adult" element={<PleziahPage/>}/>
       <Route path="/adult/shorts" element={<AdultShortsPage/>}/>
       <Route path="/creator/shorts" element={<ShortsCreatorPage/>}/>
