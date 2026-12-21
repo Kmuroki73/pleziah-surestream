@@ -14,6 +14,10 @@ export async function onRequestPost({request,env}){
   let r=await fetch(b+"/v2/checkout/orders/"+encodeURIComponent(orderId),{headers});let order=await r.json().catch(()=>({}));if(!r.ok)throw new Error("Could not retrieve PayPal order");
   const unit=order.purchase_units?.[0],packageId=String(unit?.reference_id||"").replace("PLEZIAH_CHAT:","");
   if(unit?.custom_id!==user.id||!["starter","plus","pro"].includes(packageId))return json({ok:false,error:"Order does not belong to this account."},403);
+  const packages=await db(env,"/rest/v1/pleziah_chat_packages?select=id,price_usd,message_credits&id=eq."+encodeURIComponent(packageId)+"&is_active=eq.true&limit=1");
+  const pending=await db(env,"/rest/v1/pleziah_chat_purchases?select=id,user_id,package_id,status,amount_usd&provider_order_id=eq."+encodeURIComponent(orderId)+"&user_id=eq."+encodeURIComponent(user.id)+"&limit=1");
+  const pkg=packages?.[0],purchase=pending?.[0];
+  if(!pkg||!purchase||purchase.package_id!==packageId||Number(unit?.amount?.value)!==Number(pkg.price_usd)||Number(purchase.amount_usd)!==Number(pkg.price_usd))return json({ok:false,error:"PayPal order does not match a pending Pleziah package purchase."},409);
   if(order.status==="APPROVED"){r=await fetch(b+"/v2/checkout/orders/"+encodeURIComponent(orderId)+"/capture",{method:"POST",headers:{...headers,"content-type":"application/json","PayPal-Request-Id":"capture-"+orderId}});order=await r.json().catch(()=>({}));if(!r.ok&&r.status!==422)throw new Error(order.message||"PayPal capture failed");if(r.status===422){r=await fetch(b+"/v2/checkout/orders/"+encodeURIComponent(orderId),{headers});order=await r.json().catch(()=>({}));}}
   const captured=order.purchase_units?.[0],capture=captured?.payments?.captures?.[0];
   if(order.status!=="COMPLETED"||capture?.status!=="COMPLETED"||captured?.custom_id!==user.id||captured?.reference_id!=="PLEZIAH_CHAT:"+packageId||captured?.amount?.currency_code!=="USD"||capture?.amount?.currency_code!=="USD"||Number(captured?.amount?.value)!==Number(capture?.amount?.value))return json({ok:false,error:"PayPal has not confirmed the exact package payment."},409);
