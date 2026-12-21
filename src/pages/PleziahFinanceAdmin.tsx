@@ -6,10 +6,10 @@ import './PleziahFinanceAdmin.css';
 type Row=Record<string,any>;
 const usd=(v:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(v||0));
 export default function PleziahFinanceAdmin(){
- const [allowed,setAllowed]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[featureEnabled,setFeatureEnabled]=useState(false);
+ const [allowed,setAllowed]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [wallets,setWallets]=useState<Row[]>([]),[rewards,setRewards]=useState<Row[]>([]),[withdrawals,setWithdrawals]=useState<Row[]>([]),[purchases,setPurchases]=useState<Row[]>([]),[models,setModels]=useState<Row[]>([]),[funds,setFunds]=useState<Row[]>([]);
  const [modelId,setModelId]=useState('fay'),[age,setAge]=useState(''),[photo,setPhoto]=useState('');
- const load=async()=>{if(!supabase)return;setBusy(true);setError('');const {data:{session}}=await supabase.auth.getSession();if(!session){setAllowed(false);setBusy(false);return}const feature=await fetch('/api/ai-chat').then(r=>r.json()).catch(()=>({enabled:false}));setFeatureEnabled(feature.enabled===true);if(feature.enabled!==true){setAllowed(false);setError('Chat & Earn finance is not enabled. Apply the approved database migration and enable the chat service first.');setBusy(false);return}const a=await supabase.rpc('is_pleziah_admin');if(a.error||!a.data){setAllowed(false);setError(a.error?.message||'Administrator access required.');setBusy(false);return}setAllowed(true);
+ const load=async()=>{if(!supabase)return;setBusy(true);setError('');const {data:{session}}=await supabase.auth.getSession();if(!session){setAllowed(false);setBusy(false);return}const feature=await fetch('/api/ai-chat').then(r=>r.json()).catch(()=>({enabled:false}));if(feature.enabled!==true){setAllowed(false);setError('Chat & Earn finance is not enabled. Apply the approved database migration and enable the chat service first.');setBusy(false);return}const a=await supabase.rpc('is_pleziah_admin');if(a.error||!a.data){setAllowed(false);setError(a.error?.message||'Administrator access required.');setBusy(false);return}setAllowed(true);
  const [w,r,x,p,m,f]=await Promise.all([
   supabase.from('pleziah_chat_wallets').select('*').order('updated_at',{ascending:false}).limit(500),
   supabase.from('pleziah_reward_ledger').select('*').order('created_at',{ascending:false}).limit(500),
