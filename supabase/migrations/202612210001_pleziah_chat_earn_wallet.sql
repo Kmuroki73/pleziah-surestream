@@ -152,7 +152,7 @@ drop policy if exists pleziah_funds_admin_read on public.pleziah_reward_funds;
 create policy pleziah_funds_admin_read on public.pleziah_reward_funds for select to authenticated using(public.is_pleziah_admin());
 drop policy if exists pleziah_batches_admin_read on public.pleziah_payout_batches;
 create policy pleziah_batches_admin_read on public.pleziah_payout_batches for select to authenticated using(public.is_pleziah_admin());
-revoke insert,update,delete on public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings,public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches from anon,authenticated;
+revoke all on table public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings,public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches from anon,authenticated;
 grant select on public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings to anon,authenticated;
 grant select on public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches to authenticated;
 
@@ -173,7 +173,7 @@ create or replace function public.pleziah_activate_chat_purchase(p_user_id uuid,
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare p public.pleziah_chat_packages; v_id uuid;
 begin
- if coalesce(auth.role(),'')<>'service_role' then raise exception 'Service role required'; end if;
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'Service role required'; end if;
  select * into p from public.pleziah_chat_packages where id=p_package_id and is_active;
  if not found then raise exception 'Package unavailable'; end if;
  if exists(select 1 from public.pleziah_chat_purchases where provider_order_id=p_order_id and status='paid') then return jsonb_build_object('ok',true,'duplicate',true); end if;
@@ -191,7 +191,7 @@ create or replace function public.pleziah_record_ai_exchange(p_user_id uuid,p_co
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_wallet public.pleziah_chat_wallets; v_existing text;
 begin
- if coalesce(auth.role(),'')<>'service_role' then raise exception 'Service role required'; end if;
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'Service role required'; end if;
  if length(trim(p_user_message))=0 or length(p_user_message)>2000 or length(trim(p_assistant_message))=0 or length(p_assistant_message)>4000 then raise exception 'Invalid message'; end if;
  perform 1 from public.pleziah_ai_conversations where id=p_conversation_id and user_id=p_user_id for update;
  if not found then raise exception 'Conversation not found'; end if;
@@ -213,7 +213,7 @@ create or replace function public.pleziah_add_reward_funding(p_source_type text,
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_id uuid;
 begin
- if coalesce(auth.role(),'')<>'service_role' then raise exception 'Service role required'; end if;
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' then raise exception 'Service role required'; end if;
  if p_amount_usd is null or p_amount_usd<=0 or length(trim(coalesce(p_source_reference,'')))<4 then raise exception 'Invalid reward funding'; end if;
  insert into public.pleziah_reward_funds(source_type,source_reference,amount_usd,remaining_usd) values(p_source_type,p_source_reference,p_amount_usd,p_amount_usd)
  on conflict(source_reference) do nothing returning id into v_id;
@@ -269,7 +269,7 @@ create or replace function public.pleziah_create_due_payout_batch(p_date date de
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_date date:=coalesce(p_date,(now() at time zone 'Africa/Nairobi')::date); v_id uuid;
 begin
- if coalesce(auth.role(),'')<>'service_role' and not public.is_pleziah_admin() then raise exception 'Service role or admin required'; end if;
+ if coalesce(current_setting('request.jwt.claim.role',true),'')<>'service_role' and not public.is_pleziah_admin() then raise exception 'Service role or admin required'; end if;
  if extract(day from v_date) not in(1,15) then raise exception 'Payout batches can only be created for the 1st or 15th'; end if;
  insert into public.pleziah_payout_batches(scheduled_for,status) values(v_date,'queued') on conflict(scheduled_for) do update set scheduled_for=excluded.scheduled_for returning id into v_id;
  update public.pleziah_payout_batches b set total_gross_usd=(select coalesce(sum(gross_amount_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='scheduled'),
