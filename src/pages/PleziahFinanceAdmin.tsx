@@ -1,0 +1,38 @@
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {ArrowLeft,RefreshCw,ShieldCheck,Wallet,Users,Coins,CalendarDays} from 'lucide-react';
+import {supabase} from '../lib/supabase';
+import './PleziahFinanceAdmin.css';
+type Row=Record<string,any>;
+const usd=(v:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(v||0));
+export default function PleziahFinanceAdmin(){
+ const [allowed,setAllowed]=useState(false),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [wallets,setWallets]=useState<Row[]>([]),[rewards,setRewards]=useState<Row[]>([]),[withdrawals,setWithdrawals]=useState<Row[]>([]),[purchases,setPurchases]=useState<Row[]>([]),[models,setModels]=useState<Row[]>([]),[funds,setFunds]=useState<Row[]>([]);
+ const [modelId,setModelId]=useState('fay'),[age,setAge]=useState('21'),[photo,setPhoto]=useState('');
+ const load=async()=>{if(!supabase)return;setBusy(true);setError('');const {data:{session}}=await supabase.auth.getSession();if(!session){setAllowed(false);setBusy(false);return}const a=await supabase.rpc('is_pleziah_admin');if(a.error||!a.data){setAllowed(false);setError(a.error?.message||'Administrator access required.');setBusy(false);return}setAllowed(true);
+ const [w,r,x,p,m,f]=await Promise.all([
+  supabase.from('pleziah_chat_wallets').select('*').order('updated_at',{ascending:false}).limit(500),
+  supabase.from('pleziah_reward_ledger').select('*').order('created_at',{ascending:false}).limit(500),
+  supabase.from('pleziah_withdrawal_requests').select('*').order('created_at',{ascending:false}).limit(300),
+  supabase.from('pleziah_chat_purchases').select('*').order('created_at',{ascending:false}).limit(300),
+  supabase.from('pleziah_ai_models').select('*').order('display_name'),
+  supabase.from('pleziah_reward_funds').select('*').order('created_at',{ascending:false}).limit(200)
+ ]);
+ const errors=[w.error,r.error,x.error,p.error,m.error,f.error].filter(Boolean);if(errors.length)setError(errors.map(e=>e!.message).join(' · '));
+ setWallets(w.data||[]);setRewards(r.data||[]);setWithdrawals(x.data||[]);setPurchases(p.data||[]);setModels(m.data||[]);setFunds(f.data||[]);setBusy(false)};
+ useEffect(()=>{void load()},[]);
+ const release=async()=>{if(!supabase)return;setNotice('');const {data,error:e}=await supabase.rpc('pleziah_release_funded_rewards',{p_user_id:null,p_limit:1000});if(e){setError(e.message);return}setNotice('Released '+data.released_count+' funded rewards ('+usd(data.released_usd)+').');await load()};
+ const verifyModel=async()=>{if(!supabase)return;const {error:e}=await supabase.rpc('pleziah_admin_update_model_profile',{p_model_id:modelId,p_age:Number(age),p_age_verified:true,p_photo_url:photo||null,p_bio:null});if(e){setError(e.message);return}setNotice('Profile age verification updated. Confirm the underlying age evidence is on file.');await load()};
+ const totals={pending:rewards.filter(x=>x.status==='pending_funding').reduce((s,x)=>s+Number(x.amount_usd),0),available:rewards.filter(x=>x.status==='available').reduce((s,x)=>s+Number(x.amount_usd),0),reserved:rewards.filter(x=>x.status==='reserved').reduce((s,x)=>s+Number(x.amount_usd),0),funded:funds.reduce((s,x)=>s+Number(x.remaining_usd),0),paid:purchases.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(x.amount_usd),0)};
+ return <main className="plz-finance"><header><Link to="/central-admin"><ArrowLeft size={16}/> Admin dashboard</Link><span><ShieldCheck size={16}/> PLEZIAH FINANCE CONTROL</span><button onClick={()=>void load()}><RefreshCw size={15}/> Refresh</button></header>
+ {!allowed?<section className="plz-finance-panel"><h1>Administrator access required</h1><p>{error||'Sign in with an authorised Pleziah administrator account.'}</p></section>:<>
+ <div className="plz-finance-intro"><small>CHAT · REWARDS · PAYOUTS</small><h1>Financial command centre</h1><p>Every reward stays pending until a verified funding source backs it. Payouts are scheduled for the 1st and 15th.</p></div>
+ <section className="plz-finance-stats"><article><Coins/><small>Verified paid package revenue</small><b>{usd(totals.paid)}</b></article><article><Wallet/><small>Reward funds remaining</small><b>{usd(totals.funded)}</b></article><article><Users/><small>Available member rewards</small><b>{usd(totals.available)}</b></article><article><CalendarDays/><small>Pending reward liability</small><b>{usd(totals.pending)}</b></article></section>
+ <section className="plz-finance-panel"><div className="plz-finance-title"><div><h2>Reward funding control</h2><p>Pending rewards are not withdrawable. Releasing only consumes previously verified funding records.</p></div><button onClick={()=>void release()} disabled={busy||totals.funded<.25}>Release backed rewards</button></div><div className="plz-finance-grid"><div><small>Available funds remaining</small><b>{usd(totals.funded)}</b></div><div><small>Pending rewards</small><b>{usd(totals.pending)}</b></div><div><small>Reserved rewards</small><b>{usd(totals.reserved)}</b></div></div><p className="plz-finance-note">Reward funding records are inserted only by a verified server-side payment, sponsor or finance reconciliation. Do not create funding entries to make balances appear payable.</p>{notice&&<p className="plz-finance-success">{notice}</p>}{error&&<p className="plz-finance-error">{error}</p>}</section>
+ <section className="plz-finance-panel"><h2>Model profile verification</h2><p>Profiles are seeded from the ForeignLovee model manifest. Ages were null in that source and must be checked against documented adult-age evidence before chat is enabled.</p><div className="plz-finance-form"><label>Model<select value={modelId} onChange={e=>setModelId(e.target.value)}>{models.map(m=><option key={m.id} value={m.id}>{m.display_name}</option>)}</select></label><label>Verified age<input type="number" min="18" max="99" value={age} onChange={e=>setAge(e.target.value)}/></label><label>Profile photo URL (optional)<input value={photo} onChange={e=>setPhoto(e.target.value)}/></label><button onClick={()=>void verifyModel()}>Save verified profile</button></div><div className="plz-finance-table"><table><thead><tr><th>Model</th><th>Age</th><th>Verified</th><th>Availability</th></tr></thead><tbody>{models.map(m=><tr key={m.id}><td>{m.display_name}</td><td>{m.age??'Pending'}</td><td>{m.age_verified?'Yes':'No'}</td><td>{m.is_online?'Online':'Offline'}</td></tr>)}</tbody></table></div></section>
+ <section className="plz-finance-panel"><h2>Withdrawal queue · 1st / 15th</h2><div className="plz-finance-table"><table><thead><tr><th>Schedule</th><th>Gross</th><th>Fee</th><th>Net</th><th>Method</th><th>Status</th></tr></thead><tbody>{withdrawals.map(w=><tr key={w.id}><td>{w.scheduled_for}</td><td>{usd(w.gross_amount_usd)}</td><td>{usd(w.platform_fee_usd)}</td><td>{usd(w.net_amount_usd)}</td><td>{w.payout_method}</td><td>{w.status}</td></tr>)}{!withdrawals.length&&<tr><td colSpan={6}>No withdrawal requests.</td></tr>}</tbody></table></div></section>
+ <section className="plz-finance-panel"><h2>Recent package purchases</h2><div className="plz-finance-table"><table><thead><tr><th>Package</th><th>Amount</th><th>Credits</th><th>Provider</th><th>Status</th></tr></thead><tbody>{purchases.map(p=><tr key={p.id}><td>{p.package_id}</td><td>{usd(p.amount_usd)}</td><td>{p.credits_granted}</td><td>{p.provider}</td><td>{p.status}</td></tr>)}{!purchases.length&&<tr><td colSpan={5}>No purchases recorded.</td></tr>}</tbody></table></div></section>
+ </>}
+ {busy&&<p className="plz-finance-loading">Loading finance records…</p>}
+ </main>
+}
