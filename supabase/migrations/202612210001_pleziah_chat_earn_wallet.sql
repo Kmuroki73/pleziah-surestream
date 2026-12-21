@@ -152,7 +152,7 @@ drop policy if exists pleziah_funds_admin_read on public.pleziah_reward_funds;
 create policy pleziah_funds_admin_read on public.pleziah_reward_funds for select to authenticated using(public.is_pleziah_admin());
 drop policy if exists pleziah_batches_admin_read on public.pleziah_payout_batches;
 create policy pleziah_batches_admin_read on public.pleziah_payout_batches for select to authenticated using(public.is_pleziah_admin());
-revoke all on table public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings,public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches from anon,authenticated;
+revoke all on table public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings,public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches from PUBLIC,anon,authenticated;
 grant select on public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings to anon,authenticated;
 grant select on public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches to authenticated;
 
