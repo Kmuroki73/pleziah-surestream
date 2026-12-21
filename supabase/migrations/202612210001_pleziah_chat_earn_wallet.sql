@@ -22,11 +22,11 @@ create table if not exists public.pleziah_chat_packages(
 );
 insert into public.pleziah_chat_packages values
  ('starter','Starter',4.99,100,'one_time',true,1),
- ('plus','Plus',13.99,350,'one_time',true,2),
- ('pro','Pro',29.99,900,'one_time',true,3),
+ ('plus','Premium',13.99,350,'one_time',true,2),
+ ('pro','Elite',29.99,900,'one_time',true,3),
  ('basic-monthly','Basic Monthly',4.99,100,'monthly',true,4),
- ('plus-monthly','Plus Monthly',9.99,250,'monthly',true,5),
- ('premium-monthly','Premium Monthly',13.99,350,'monthly',true,6)
+ ('plus-monthly','Premium Monthly',9.99,250,'monthly',true,5),
+ ('premium-monthly','Elite Monthly',13.99,350,'monthly',true,6)
 on conflict(id) do nothing;
 
 create table if not exists public.pleziah_country_settings(
