@@ -287,7 +287,7 @@ create or replace function public.pleziah_admin_update_model_profile(
 ) returns jsonb language plpgsql security definer set search_path=public as $$
 begin
  if not public.is_pleziah_admin() then raise exception 'Admin access required'; end if;
- if p_age is null or p_age<18 or p_age>99 then raise exception 'A verified adult age is required'; end if;
+ if p_age is null or p_age<21 or p_age>35 then raise exception 'Enter a verified model age between 21 and 35'; end if;
  update public.pleziah_ai_models set age=p_age,age_verified=p_age_verified,
   photo_url=coalesce(p_photo_url,photo_url),bio=coalesce(p_bio,bio)
  where id=p_model_id;
@@ -296,6 +296,17 @@ begin
 end; $$;
 revoke all on function public.pleziah_admin_update_model_profile(text,integer,boolean,text,text) from public,anon;
 grant execute on function public.pleziah_admin_update_model_profile(text,integer,boolean,text,text) to authenticated;
+
+create or replace function public.pleziah_admin_set_model_availability(p_model_id text,p_is_online boolean)
+returns jsonb language plpgsql security definer set search_path=public as $
+begin
+ if not public.is_pleziah_admin() then raise exception 'Admin access required'; end if;
+ update public.pleziah_ai_models set is_online=p_is_online where id=p_model_id and age_verified=true and age between 21 and 35;
+ if not found then raise exception 'Verify the model age before enabling chat availability'; end if;
+ return jsonb_build_object('ok',true,'model_id',p_model_id,'is_online',p_is_online);
+end; $;
+revoke all on function public.pleziah_admin_set_model_availability(text,boolean) from public,anon;
+grant execute on function public.pleziah_admin_set_model_availability(text,boolean) to authenticated;
 
 comment on table public.pleziah_reward_ledger is 'Every $0.25 AI reply is pending until backed by verified reward funding; pending rewards are not withdrawable.';
 comment on table public.pleziah_reward_funds is 'Ring-fenced, verified funding reserved for rewards.';
