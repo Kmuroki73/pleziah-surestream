@@ -195,10 +195,10 @@ begin
  if length(trim(p_user_message))=0 or length(p_user_message)>2000 or length(trim(p_assistant_message))=0 or length(p_assistant_message)>4000 then raise exception 'Invalid message'; end if;
  perform 1 from public.pleziah_ai_conversations where id=p_conversation_id and user_id=p_user_id for update;
  if not found then raise exception 'Conversation not found'; end if;
- select content into v_existing from public.pleziah_ai_messages where user_id=p_user_id and request_id=p_request_id and role='assistant';
- if v_existing is not null then return jsonb_build_object('ok',true,'duplicate',true,'reply',v_existing,'pending_reward_usd',0); end if;
  select * into v_wallet from public.pleziah_chat_wallets where user_id=p_user_id for update;
  if not found or v_wallet.chat_credits<1 then raise exception 'No chat credits remain'; end if;
+ select content into v_existing from public.pleziah_ai_messages where user_id=p_user_id and request_id=p_request_id and role='assistant';
+ if v_existing is not null then return jsonb_build_object('ok',true,'duplicate',true,'reply',v_existing,'pending_reward_usd',0); end if;
  insert into public.pleziah_ai_messages(conversation_id,user_id,request_id,role,content,provider) values(p_conversation_id,p_user_id,p_request_id,'user',trim(p_user_message),p_provider);
  insert into public.pleziah_ai_messages(conversation_id,user_id,request_id,role,content,provider) values(p_conversation_id,p_user_id,p_request_id,'assistant',trim(p_assistant_message),p_provider);
  update public.pleziah_chat_wallets set chat_credits=chat_credits-1,rewards_pending_usd=rewards_pending_usd+0.25,updated_at=now() where user_id=p_user_id;
