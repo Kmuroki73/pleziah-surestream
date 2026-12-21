@@ -322,7 +322,7 @@ begin
  if exists(select 1 from pg_extension where extname='pg_cron') then
   perform cron.schedule('pleziah-payout-batches-1st-15th','0 6 1,15 * *','select public.pleziah_run_payout_schedule()');
  end if;
-exception when undefined_function or undefined_table then
+exception when undefined_function or undefined_table or invalid_schema_name then
  raise notice 'pg_cron is not enabled; configure the Pleziah 1st/15th scheduler in Supabase Cron.';
 end $;
 
