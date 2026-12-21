@@ -150,7 +150,7 @@ drop policy if exists pleziah_withdrawals_read_own on public.pleziah_withdrawal_
 create policy pleziah_withdrawals_read_own on public.pleziah_withdrawal_requests for select to authenticated using(user_id=auth.uid() or public.is_pleziah_admin());
 drop policy if exists pleziah_batches_admin_read on public.pleziah_payout_batches;
 create policy pleziah_batches_admin_read on public.pleziah_payout_batches for select to authenticated using(public.is_pleziah_admin());
-revoke insert,update,delete on all tables in schema public from anon,authenticated;
+revoke insert,update,delete on public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings,public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_funds,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches from anon,authenticated;
 grant select on public.pleziah_ai_models,public.pleziah_chat_packages,public.pleziah_country_settings to anon,authenticated;
 grant select on public.pleziah_chat_wallets,public.pleziah_chat_purchases,public.pleziah_chat_subscriptions,public.pleziah_ai_conversations,public.pleziah_ai_messages,public.pleziah_reward_ledger,public.pleziah_withdrawal_requests,public.pleziah_payout_batches to authenticated;
 
@@ -278,6 +278,22 @@ begin
 end; $$;
 revoke all on function public.pleziah_create_due_payout_batch(date) from public,anon;
 grant execute on function public.pleziah_create_due_payout_batch(date) to authenticated;
+
+
+create or replace function public.pleziah_admin_update_model_profile(
+ p_model_id text,p_age integer,p_age_verified boolean,p_photo_url text default null,p_bio text default null
+) returns jsonb language plpgsql security definer set search_path=public as $
+begin
+ if not public.is_pleziah_admin() then raise exception 'Admin access required'; end if;
+ if p_age is null or p_age<18 or p_age>99 then raise exception 'A verified adult age is required'; end if;
+ update public.pleziah_ai_models set age=p_age,age_verified=p_age_verified,
+  photo_url=coalesce(p_photo_url,photo_url),bio=coalesce(p_bio,bio)
+ where id=p_model_id;
+ if not found then raise exception 'Model profile not found'; end if;
+ return jsonb_build_object('ok',true,'model_id',p_model_id,'age_verified',p_age_verified);
+end; $;
+revoke all on function public.pleziah_admin_update_model_profile(text,integer,boolean,text,text) from public,anon;
+grant execute on function public.pleziah_admin_update_model_profile(text,integer,boolean,text,text) to authenticated;
 
 comment on table public.pleziah_reward_ledger is 'Every $0.25 AI reply is pending until backed by verified reward funding; pending rewards are not withdrawable.';
 comment on table public.pleziah_reward_funds is 'Ring-fenced, verified funding reserved for rewards.';
