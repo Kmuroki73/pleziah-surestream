@@ -9,6 +9,7 @@ import LibraryPage from './pages/LibraryPage';
 import PleziahWalletPage from './pages/PleziahWalletPage';
 import PleziahFinanceAdmin from './pages/PleziahFinanceAdmin';
 import PleziahCheckoutReturn from './pages/PleziahCheckoutReturn';
+import PleziahConversationsPage from './pages/PleziahConversationsPage';
 import { PleziahPage } from './pages/PleziahHub';
 import PleziahSectionsNav from './components/PleziahSectionsNav';
 import './pleziah-v5.css';
@@ -23,6 +24,7 @@ function AppRoutes(){
       <Route path="/central-admin/*" element={<AdminDashboard/>}/>
       <Route path="/dash/*" element={<AdminDashboard/>}/>
       <Route path="/wallet" element={<PleziahWalletPage/>}/>
+      <Route path="/conversations" element={<PleziahConversationsPage/>}/>
       <Route path="/chat/checkout-return" element={<PleziahCheckoutReturn/>}/>
       <Route path="/adult" element={<PleziahPage/>}/>
       <Route path="/adult/shorts" element={<AdultShortsPage/>}/>
