@@ -20,20 +20,24 @@ const githubFeed: FeedVideo[] = GITHUB_SHORTS.map(item => ({
   fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
   published_at: item.publishedAt, _source: 'github'
 }));
-const shuffleWithinDate = (items:FeedVideo[]) => {
+const shuffleWithinUploadBatch = (items:FeedVideo[]) => {
   const groups = new Map<string,FeedVideo[]>();
   for (const item of items) {
     const raw = item.feedDate || item.published_at || '';
     const time = Date.parse(raw);
-    const key = Number.isFinite(time) ? new Date(time).toISOString().slice(0,10) : '0000-00-00';
+    const key = Number.isFinite(time) ? new Date(time).toISOString() : '';
     const group = groups.get(key) || [];
     group.push(item);
     groups.set(key,group);
   }
   return [...groups.entries()]
-    .sort(([a],[b])=>b.localeCompare(a))
-    .flatMap(([,group])=>{
-      for(let i=group.length-1;i>0;i--){
+    .sort(([a],[b]) => {
+      if (!a) return b ? 1 : 0;
+      if (!b) return -1;
+      return b.localeCompare(a);
+    })
+    .flatMap(([,group]) => {
+      for (let i=group.length-1;i>0;i--) {
         const j=Math.floor(Math.random()*(i+1));
         [group[i],group[j]]=[group[j],group[i]];
       }
@@ -82,7 +86,7 @@ export default function AdultShortsPage(){
  const load=async(term=query,tag=activeTag,feed=mode,nextPage=1,append=false)=>{
   setLoading(true);setError('');
   try{
-   const params=new URLSearchParams({page:String(nextPage),sort:'popular'});
+   const params=new URLSearchParams({page:String(nextPage),sort:'newest'});
    if(term.trim())params.set('query',term.trim());
    if(tag)params.set('tags',tag);
    if(feed==='fetish'&&!tag)params.set('query','fetish');
@@ -95,13 +99,13 @@ export default function AdultShortsPage(){
    const localResults = GITHUB_SHORTS
     .filter(item=>!term.trim()||item.fileName.toLowerCase().includes(term.trim().toLowerCase()))
     .map(item=>({...githubFeed.find(v=>v.fileName===item.fileName)!}));
-   setVideos(old=>shuffleWithinDate(append?[...old,...results]:[...results,...localResults]));
+   setVideos(old=>shuffleWithinUploadBatch(append?[...old,...results]:[...results,...localResults]));
    setPage(nextPage);
   }catch(e){
    setError(e instanceof Error?e.message:'Could not load video catalogue');
    if(!append){
     const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
-    setVideos(shuffleWithinDate(localResults));
+    setVideos(shuffleWithinUploadBatch(localResults));
    }
   }
   finally{setLoading(false)}

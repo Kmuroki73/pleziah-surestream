@@ -161,7 +161,7 @@ returns uuid language plpgsql security definer set search_path=public as $$
 declare v_id uuid;
 begin
  if auth.uid() is null then raise exception 'Sign in required'; end if;
- if not exists(select 1 from public.pleziah_ai_models where id=p_model_id and is_published and age_verified and age>=18) then raise exception 'This profile is awaiting adult-age verification'; end if;
+ if not exists(select 1 from public.pleziah_ai_models where id=p_model_id and is_published and age_verified and is_online and age between 21 and 35) then raise exception 'This profile is awaiting adult-age verification'; end if;
  if p_conversation_id is not null then select id into v_id from public.pleziah_ai_conversations where id=p_conversation_id and user_id=auth.uid() and model_id=p_model_id; end if;
  if v_id is null then insert into public.pleziah_ai_conversations(user_id,model_id,video_id) values(auth.uid(),p_model_id,nullif(p_video_id,'')) returning id into v_id; end if;
  return v_id;
@@ -273,8 +273,8 @@ begin
  if extract(day from v_date) not in(1,15) then raise exception 'Payout batches can only be created for the 1st or 15th'; end if;
  insert into public.pleziah_payout_batches(scheduled_for,status) values(v_date,'queued') on conflict(scheduled_for) do update set scheduled_for=excluded.scheduled_for returning id into v_id;
  update public.pleziah_payout_batches b set total_gross_usd=(select coalesce(sum(gross_amount_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='scheduled'),
- total_fees_usd=(select coalesce(sum(platform_fee_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='processing'),
- total_net_usd=(select coalesce(sum(net_amount_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='processing') where b.id=v_id;
+ total_fees_usd=(select coalesce(sum(platform_fee_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='scheduled'),
+ total_net_usd=(select coalesce(sum(net_amount_usd),0) from public.pleziah_withdrawal_requests where scheduled_for=v_date and status='scheduled') where b.id=v_id;
  return jsonb_build_object('ok',true,'batch_id',v_id,'scheduled_for',v_date);
 end; $$;
 revoke all on function public.pleziah_create_due_payout_batch(date) from public,anon;
@@ -297,34 +297,34 @@ revoke all on function public.pleziah_admin_update_model_profile(text,integer,bo
 grant execute on function public.pleziah_admin_update_model_profile(text,integer,boolean,text,text) to authenticated;
 
 create or replace function public.pleziah_admin_set_model_availability(p_model_id text,p_is_online boolean)
-returns jsonb language plpgsql security definer set search_path=public as $
+returns jsonb language plpgsql security definer set search_path=public as $$
 begin
  if not public.is_pleziah_admin() then raise exception 'Admin access required'; end if;
  update public.pleziah_ai_models set is_online=p_is_online where id=p_model_id and age_verified=true and age between 21 and 35;
  if not found then raise exception 'Verify the model age before enabling chat availability'; end if;
  return jsonb_build_object('ok',true,'model_id',p_model_id,'is_online',p_is_online);
-end; $;
+end; $$;
 revoke all on function public.pleziah_admin_set_model_availability(text,boolean) from public,anon;
 grant execute on function public.pleziah_admin_set_model_availability(text,boolean) to authenticated;
 
 create or replace function public.pleziah_run_payout_schedule()
-returns void language plpgsql security definer set search_path=public as $
+returns void language plpgsql security definer set search_path=public as $$
 begin
  perform set_config('request.jwt.claim.role','service_role',true);
  perform public.pleziah_create_due_payout_batch((now() at time zone 'Africa/Nairobi')::date);
-end; $;
+end; $$;
 revoke all on function public.pleziah_run_payout_schedule() from public,anon,authenticated;
 
 -- If pg_cron is already enabled in this Supabase project, create the 1st/15th
 -- batch automatically. This queues eligible requests; it does not send money.
-do $
+do $$
 begin
  if exists(select 1 from pg_extension where extname='pg_cron') then
   perform cron.schedule('pleziah-payout-batches-1st-15th','0 6 1,15 * *','select public.pleziah_run_payout_schedule()');
  end if;
 exception when undefined_function or undefined_table or invalid_schema_name then
  raise notice 'pg_cron is not enabled; configure the Pleziah 1st/15th scheduler in Supabase Cron.';
-end $;
+end $$;
 
 comment on table public.pleziah_reward_ledger is 'Every $0.25 AI reply is pending until backed by verified reward funding; pending rewards are not withdrawable.';
 comment on table public.pleziah_reward_funds is 'Ring-fenced, verified funding reserved for rewards.';
