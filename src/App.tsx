@@ -29,6 +29,7 @@ function AppRoutes(){
       <Route path="/adult" element={<PleziahPage/>}/>
       <Route path="/adult/shorts" element={<AdultShortsPage/>}/>
       <Route path="/creator/shorts" element={<ShortsCreatorPage/>}/>
+      <Route path="/roki" element={<ShortsCreatorPage/>}/>
       <Route path="/challenges" element={<ChallengesPage/>}/>
       <Route path="/toys" element={<ToysPage/>}/>
       <Route path="/library" element={<LibraryPage/>}/>
