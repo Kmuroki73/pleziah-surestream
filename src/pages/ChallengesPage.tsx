@@ -22,10 +22,10 @@ export default function ChallengesPage(){
   const {error}=await supabase.from('pleziah_challenges').insert({user_id:user.id,title:title.trim(),description:description.trim(),hashtag:tag.replace(/^#/,'').trim().toLowerCase(),status:'pending_review'});
   setMessage(error?'Could not submit challenge: '+error.message:'Challenge sent for review.');if(!error){setTitle('');setDescription('');setTag('')}
  }
- async function join(challenge:Challenge){if(!supabase)return;const file=files[challenge.id];if(!file)return;const {data:{user}}=await supabase.auth.getUser();if(!user){setMessage('Sign in to enter a challenge.');return}setBusy(challenge.id);
+ async function join(challenge:Challenge){const client=supabase;if(!client)return;const file=files[challenge.id];if(!file)return;const {data:{user}}=await client.auth.getUser();if(!user){setMessage('Sign in to enter a challenge.');return}setBusy(challenge.id);
   try{const path=user.id+'/challenges/'+challenge.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-   const {error:uploadError}=await supabase.storage.from('pleziah-challenge-entries').upload(path,file,{contentType:file.type});if(uploadError)throw uploadError;
-   const {error}=await supabase.from('pleziah_challenge_entries').insert({challenge_id:challenge.id,user_id:user.id,video_url:path,caption:(captions[challenge.id]||'').trim(),status:'pending_review'});
+   const {error:uploadError}=await client.storage.from('pleziah-challenge-entries').upload(path,file,{contentType:file.type});if(uploadError)throw uploadError;
+   const {error}=await client.from('pleziah_challenge_entries').insert({challenge_id:challenge.id,user_id:user.id,video_url:path,caption:(captions[challenge.id]||'').trim(),status:'pending_review'});
    if(error)throw error;setMessage('Video submitted for review; it will count after approval.');setFiles(old=>({...old,[challenge.id]:null}));setCaptions(old=>({...old,[challenge.id]:''}));await load()
   }catch(e){setMessage(e instanceof Error?e.message:'Could not submit entry.')}finally{setBusy('')}
  }
