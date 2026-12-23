@@ -10,7 +10,7 @@ create table if not exists public.pleziah_challenge_entries(
 );
 create index if not exists pleziah_challenge_entries_public_idx on public.pleziah_challenge_entries(challenge_id,status,created_at desc);
 alter table public.pleziah_challenge_entries enable row level security;
-grant select,insert on public.pleziah_challenge_entries to authenticated;
+grant select on public.pleziah_challenge_entries to anon,authenticated;\ngrant insert on public.pleziah_challenge_entries to authenticated;
 drop policy if exists "Public can view approved challenge entries" on public.pleziah_challenge_entries;
 create policy "Public can view approved challenge entries" on public.pleziah_challenge_entries for select to anon,authenticated using(status='published');
 drop policy if exists "Authors can view own challenge entries" on public.pleziah_challenge_entries;
