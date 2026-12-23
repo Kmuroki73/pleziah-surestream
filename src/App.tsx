@@ -21,7 +21,7 @@ function AppRoutes(){
   const showSections=(pathname==='/adult'||pathname==='/challenges'||pathname==='/toys'||pathname==='/creator/shorts'||pathname.startsWith('/live/')||pathname.startsWith('/sports/live/'));
   return <>
     {showSections&&<PleziahSectionsNav/>}
-    <Routes>
+    <Routes>\n      <Route path="/" element={<AdultShortsPage/>}/>
       <Route path="/central-admin/finance" element={<PleziahFinanceAdmin/>}/>
       <Route path="/central-admin/*" element={<AdminDashboard/>}/>
       <Route path="/dash/*" element={<AdminDashboard/>}/>
