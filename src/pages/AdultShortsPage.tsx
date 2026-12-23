@@ -120,6 +120,7 @@ export default function AdultShortsPage(){
  useEffect(()=>{if(marketReady&&ageOK)void load(searchParams.get('q')||'',activeTag,mode,1,false)},[marketReady,ageOK,mode]);
  useEffect(()=>{
   if(!supabase||!marketReady||!ageOK)return;
+  supabase.from('pleziah_live_sessions').select('id,title,host_name,preview_url,creator_id').eq('world','adult').eq('status','live').eq('is_published',true).order('starts_at',{ascending:false}).limit(12).then(({data})=>setLiveSessions((data||[]) as LiveSession[]));
   supabase.from('pleziah_shorts').select('id,video_url,caption,display_name,hashtags,created_at,media_type').eq('world','adult').eq('publication_status','published').order('created_at',{ascending:false}).limit(60).then(({data})=>setShorts((data||[]) as ShortRow[]));
  },[marketReady,ageOK]);
  const allTags=useMemo(()=>Array.from(new Set(videos.flatMap(tagsOf))).slice(0,30),[videos]);
