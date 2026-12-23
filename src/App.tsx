@@ -22,6 +22,7 @@ function AppRoutes(){
   return <>
     {showSections&&<PleziahSectionsNav/>}
     <Routes>
+      <Route path="/" element={<AdultShortsPage/>}/>
       <Route path="/central-admin/finance" element={<PleziahFinanceAdmin/>}/>
       <Route path="/central-admin/*" element={<AdminDashboard/>}/>
       <Route path="/dash/*" element={<AdminDashboard/>}/>
