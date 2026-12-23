@@ -6,6 +6,7 @@ import './AdultShortsPage.css';
 import { GITHUB_SHORTS } from '../data/githubShorts';
 import PleziahChatPanel from '../components/PleziahChatPanel';
 import ShortsStories from '../components/ShortsStories';
+import ModelVideoEngagement from '../components/ModelVideoEngagement';
 import {MODEL_CLIPS_BY_FILE} from '../data/modelShorts';
 
 type ApiTag = string | { name?: string; slug?: string };
@@ -138,7 +139,7 @@ export default function AdultShortsPage(){
   else void navigator.clipboard?.writeText(location.href);
  };
  const activeLabel=sections.find(s=>'mode'in s&&s.mode===mode)?.label||'For You';
- const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}><div className="ae-video-heading"><div><span className="ae-kicker"><Radio size={12}/> LIVE NOW · VERIFIED HOST</span><h2>{s.title||s.host_name}</h2></div></div><div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}</div><div className="ae-video-meta"><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div></article>;
+ const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}><div className="ae-video-heading"><div><span className="ae-kicker"><Radio size={12}/> LIVE NOW · VERIFIED HOST</span><h2>{s.title||s.host_name}</h2></div></div><div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}</div><ModelVideoEngagement videoKey={'live-'+s.id}/><div className="ae-video-meta"><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div></article>;
  const renderVideo=(v:FeedVideo,index:number)=>{
   const id=String(v.id??index),player=playerOf(v);
   const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
@@ -147,6 +148,7 @@ export default function AdultShortsPage(){
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
     {v._source==='github'&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
    </div>
+   <ModelVideoEngagement videoKey={id}/>
    <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);togglePreference(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
     {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:<small className="ae-ad-note">Original Pleziah video · served from the GitHub media library.</small>}
