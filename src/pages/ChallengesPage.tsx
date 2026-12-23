@@ -9,12 +9,12 @@ export default function ChallengesPage(){
  const [items,setItems]=useState<Challenge[]>([]),[entries,setEntries]=useState<Entry[]>([]);
  const [title,setTitle]=useState(''),[description,setDescription]=useState(''),[tag,setTag]=useState(''),[message,setMessage]=useState('');
  const [files,setFiles]=useState<Record<string,File|null>>({}),[captions,setCaptions]=useState<Record<string,string>>({}),[busy,setBusy]=useState('');
- const load=async()=>{if(!supabase)return;
-  const {data}=await supabase.from('pleziah_challenges').select('id,title,description,hashtag,created_at').eq('status','published').order('created_at',{ascending:false});
+ const load=async()=>{const client=supabase;if(!client)return;
+  const {data}=await client.from('pleziah_challenges').select('id,title,description,hashtag,created_at').eq('status','published').order('created_at',{ascending:false});
   const rows=(data||[]) as Challenge[];if(!rows.length){setItems([]);setEntries([]);return}
-  const {data:entryRows}=await supabase.from('pleziah_challenge_entries').select('id,challenge_id,video_url,caption,created_at').in('challenge_id',rows.map(x=>x.id)).eq('status','published').order('created_at',{ascending:false});
+  const {data:entryRows}=await client.from('pleziah_challenge_entries').select('id,challenge_id,video_url,caption,created_at').in('challenge_id',rows.map(x=>x.id)).eq('status','published').order('created_at',{ascending:false});
   const raw=(entryRows||[]) as Entry[];const counts:Record<string,number>={};for(const e of raw)counts[e.challenge_id]=(counts[e.challenge_id]||0)+1;
-  const signed=await Promise.all(raw.map(async e=>{const {data:url}=await supabase.storage.from('pleziah-challenge-entries').createSignedUrl(e.video_url,3600);return {...e,video_url:url?.signedUrl||''}}));
+  const signed=await Promise.all(raw.map(async e=>{const {data:url}=await client.storage.from('pleziah-challenge-entries').createSignedUrl(e.video_url,3600);return {...e,video_url:url?.signedUrl||''}}));
   setEntries(signed.filter(e=>e.video_url));setItems(rows.map(x=>({...x,entries_count:counts[x.id]||0})).sort((a,b)=>(b.entries_count||0)-(a.entries_count||0)));
  };
  useEffect(()=>{void load()},[]);
