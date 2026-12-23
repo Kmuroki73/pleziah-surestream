@@ -316,3 +316,8 @@ button,input,select,textarea{font-family:inherit}
  .v5-world-card{min-height:155px}
  .v5-mobile{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
+
+.ae-page{font-family:Outfit,Manrope,system-ui,sans-serif}
+.ae-site-brand{font-family:Outfit,system-ui,sans-serif;letter-spacing:.09em;font-weight:900}
+.ae-site-brand b{background:linear-gradient(145deg,#f06ba9,#8e2857);box-shadow:0 8px 24px #c73e7938;border-radius:11px}
+.ae-video-heading h2,.ae-trending-copy h2,.ae-feed-head h2{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.035em}
