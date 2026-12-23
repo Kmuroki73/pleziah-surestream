@@ -120,14 +120,14 @@ export default function AdultShortsPage(){
   supabase.from('pleziah_shorts').select('id,video_url,caption,display_name,hashtags,created_at,media_type').eq('world','adult').eq('publication_status','published').order('created_at',{ascending:false}).limit(60).then(({data})=>setShorts((data||[]) as ShortRow[]));
  },[marketReady,ageOK]);
  const allTags=useMemo(()=>Array.from(new Set(videos.flatMap(tagsOf))).slice(0,30),[videos]);
- const visible=useMemo(()=>videos.filter(v=>!activeTag||tagsOf(v).includes(activeTag)),[videos,activeTag]);
+ const visible=useMemo(()=>videos.filter(v=>!activeTag||tagsOf(v).includes(activeTag)).sort((a,b)=>tagsOf(b).filter(t=>preferences.includes(t)).length-tagsOf(a).filter(t=>preferences.includes(t)).length),[videos,activeTag,preferences]);
  const togglePreference=(tag:string)=>{
   const next=preferences.includes(tag)?preferences.filter(x=>x!==tag):[...preferences,tag];
   setPreferences(next);try{localStorage.setItem('pleziah-short-preferences',JSON.stringify(next))}catch{}
  };
- const saveVideo=(id:string)=>{
+ const saveVideo=(id:string,tags:string[]=[] )=>{
   const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
-  setSaved(next);try{localStorage.setItem('pleziah-saved-shorts',JSON.stringify(next))}catch{}
+  setSaved(next);try{localStorage.setItem('pleziah-saved-shorts',JSON.stringify(next))}catch{};if(!saved.includes(id)&&tags.length){const interests=Array.from(new Set([...preferences,...tags])).slice(0,40);setPreferences(interests);try{localStorage.setItem('pleziah-short-preferences',JSON.stringify(interests))}catch{}}
  };
  const share=(title:string)=>{
   if(navigator.share)void navigator.share({title,text:'Discover on Pleziah',url:location.href}).catch(()=>{});
@@ -138,11 +138,11 @@ export default function AdultShortsPage(){
   const id=String(v.id??index),player=playerOf(v);
   const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
   return <article className="ae-video-card" key={id}>
-   <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id)} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
+   <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
     {v._source==='github'&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
    </div>
-   <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
+   <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);togglePreference(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
     {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:<small className="ae-ad-note">Original Pleziah video · served from the GitHub media library.</small>}
    </div>
@@ -150,7 +150,7 @@ export default function AdultShortsPage(){
   </article>;
  };
  return <main className="ae-page">
-  <header className="ae-site-header"><Link to="/" className="ae-site-brand"><b>P</b> PLEZIAH</Link><nav><Link to="/">Home</Link><Link to="/adult">Live</Link><Link to="/conversations">Chats</Link><Link to="/wallet">Wallet</Link><Link to="/profile">Profile</Link></nav></header>
+  <header className="ae-site-header"><Link to="/" className="ae-site-brand"><b>P</b> PLEZIAH</Link><nav><Link to="/">Home</Link><Link to="/adult">Live</Link><Link to="/conversations">Chats</Link><Link to="/wallet">Wallet</Link><Link to="/models">Creators</Link><Link to="/posts">Posts</Link><Link to="/profile">Profile</Link></nav></header>
   <nav className="ae-mobile-categories ae-categories-top" aria-label="Pleziah categories">{sections.map(s=>'to'in s?<Link key={s.label} to={s.to || '/adult'}>{s.label}</Link>:<button key={s.label} className={mode===s.mode?'active':''} onClick={()=>{setMode(s.mode!);setActiveTag('')}}>{s.label}</button>)}</nav>
   <div className="ae-topline"><div><span className="ae-kicker">PLEZIAH · DISCOVERY</span><h1>Find your next favourite.</h1></div><div className="ae-search"><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&load()} placeholder="Search videos, creators or tags"/><button onClick={()=>load(query,activeTag,mode,1,false)} disabled={loading}><RefreshCw size={15}/></button></div></div>
   <div className="ae-layout">
@@ -160,7 +160,7 @@ export default function AdultShortsPage(){
     {videos[0]&&<section className="ae-trending-hero"><div className="ae-trending-copy"><span className="ae-kicker"><Sparkles size={13}/> TRENDING NOW</span><h2>{titleOf(videos[0])}</h2><p>{videos[0].description||'Discover trending videos selected from the AdultEmbed catalogue.'}</p><button onClick={()=>document.getElementById('ae-feed-start')?.scrollIntoView({behavior:'smooth'})}>Watch in feed</button></div>{videos[0].thumbnail||videos[0].thumbnail_url?<img src={videos[0].thumbnail||videos[0].thumbnail_url} alt="Trending video"/>:<div className="ae-hero-placeholder">PLEZIAH</div>}</section>}
     <div className="ae-feed-head" id="ae-feed-start"><div><span className="ae-kicker">YOUR DISCOVERY FEED</span><h2>{activeTag?'#'+activeTag:activeLabel}</h2></div><div className="ae-feed-controls"><button className={!landscape?'selected':''} onClick={()=>setLandscape(false)}>Auto</button><button className={landscape?'selected':''} onClick={()=>setLandscape(true)}>Landscape</button></div></div>
     <div className="ae-tags"><button className={!activeTag?'selected':''} onClick={()=>{setActiveTag('');void load(query,'',mode,1,false)}}>All</button>{allTags.map(t=><button key={t} className={activeTag===t?'selected':''} onClick={()=>{setActiveTag(t);void load(query,t,mode)}}>#{t.replace(/-/g,' ')}</button>)}</div>
-    <div className="ae-preferences"><small>PERSONALISE FOR YOU</small>{allTags.slice(0,12).map(t=><button key={t} className={preferences.includes(t)?'selected':''} onClick={()=>togglePreference(t)}>{preferences.includes(t)?'✓ ':''}#{t.replace(/-/g,' ')}</button>)}</div>
+    <div className="ae-preferences"><small>PERSONALISE FOR YOU</small>{allTags.slice(0,12).map(t=><button key={t} className={preferences.includes(t)?'selected':''} onClick={()=>togglePreference(t)}>{preferences.includes(t)?'✓ ':''}#{t.replace(/-/g,' ')}</button>)}{preferences.length>0&&<button onClick={()=>{setPreferences([]);try{localStorage.removeItem('pleziah-short-preferences')}catch{}}}>Clear interests</button>}</div>
     {!ageOK?<section className="ae-gate"><ShieldCheck size={24}/><h2>Adults only</h2><p>Adult content is restricted. Age confirmation here is only an additional prompt, not legally sufficient age verification.</p><button onClick={()=>{localStorage.setItem('pleziah-18-confirmed-v2','yes');setAgeOK(true)}}>I am 18 or older</button></section>:!marketReady?<section className="ae-gate"><ShieldCheck size={24}/><h2>Not available yet</h2><p>The adult catalogue is disabled for this location until Pleziah completes the required age-assurance and market approvals.</p></section>:error&&visible.length===0?<p className="ae-error">{error}</p>:loading&&visible.length===0?<div className="ae-loading"><RefreshCw size={18}/> Loading videos…</div>:<>{error&&<p className="ae-error">{error}</p>}<div className="ae-feed">{visible.map((v,i)=><Fragment key={String(v.id??i)}>{renderVideo(v,i)}{(i+1)%5===0&&<Link to="/adult" className="ae-live-insert"><span><Radio size={20}/></span><div><small>AFTER {i+1} SHORTS</small><strong>Step into Pleziah Live</strong><p>Explore live creators and rooms.</p></div><b>Open Live →</b></Link>}</Fragment>)}</div></>}
     {ageOK&&marketReady&&visible.length>0&&<button className="ae-load-more" onClick={()=>void load(query,activeTag,mode,page+1,true)} disabled={loading}>{loading?'Loading…':'Load more shorts'}</button>}
      {ageOK&&marketReady&&shorts.length>0&&<section className="ae-originals"><div className="ae-feed-head"><div><span className="ae-kicker">PLEZIAH ORIGINALS</span><h2>Community Shorts</h2></div><span>{shorts.length} clips</span></div><div className="ae-original-grid">{shorts.map(s=><article key={s.id}><video src={s.video_url} controls playsInline preload="metadata"/><div><b>{s.display_name}</b><p>{s.caption}</p><button onClick={()=>share(s.caption)}><Share2 size={14}/> Share</button></div></article>)}</div></section>}

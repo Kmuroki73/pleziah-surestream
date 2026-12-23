@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import SportsWorlds from './pages/SportsWorlds';
+import CreatorDiscoveryPage from './pages/CreatorDiscoveryPage';
+import PostFeedPage from './pages/PostFeedPage';
 import AdminDashboard from './pages/AdminDashboard';
 import AdultShortsPage from './pages/AdultShortsPage';
 import ShortsCreatorPage from './pages/ShortsCreatorPage';
@@ -25,6 +27,9 @@ function AppRoutes(){
       <Route path="/dash/*" element={<AdminDashboard/>}/>
       <Route path="/wallet" element={<PleziahWalletPage/>}/>
       <Route path="/conversations" element={<PleziahConversationsPage/>}/>
+      <Route path="/models" element={<CreatorDiscoveryPage/>}/>
+      <Route path="/models/:username" element={<CreatorDiscoveryPage/>}/>
+      <Route path="/posts" element={<PostFeedPage/>}/>
       <Route path="/chat/checkout-return" element={<PleziahCheckoutReturn/>}/>
       <Route path="/adult" element={<PleziahPage/>}/>
       <Route path="/adult/shorts" element={<AdultShortsPage/>}/>

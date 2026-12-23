@@ -12,3 +12,15 @@
 
 .ae-site-header{max-width:1600px;margin:0 auto 12px;min-height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #28222d}.ae-site-brand{display:flex;align-items:center;gap:9px;color:#fff;font-size:17px;font-weight:950;letter-spacing:-.7px;text-decoration:none}.ae-site-brand b{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#c54785;color:#fff}.ae-site-header nav{display:flex;align-items:center;gap:18px}.ae-site-header nav a{color:#bfb5c4;font-size:10px;font-weight:800;text-decoration:none}.ae-categories-top{display:none}
 @media(max-width:720px){.ae-site-header{min-height:48px;margin-bottom:5px}.ae-site-header nav{gap:12px}.ae-categories-top{display:flex;position:sticky;top:0;margin:0 -10px 12px}.ae-topline{margin-top:5px}}
+
+
+/* Full-screen, one-card-at-a-time Shorts feed */
+.ae-feed{display:flex;flex-direction:column;align-items:stretch;gap:0;height:100svh;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.ae-feed::-webkit-scrollbar{display:none}
+.ae-feed>.ae-video-card{flex:0 0 auto;width:100%;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;border-radius:0;display:flex;flex-direction:column;justify-content:center}
+.ae-feed>.ae-live-insert{flex:0 0 auto;width:100%;scroll-snap-align:start}
+.ae-feed>.ae-video-card .ae-player-wrap{width:100%;aspect-ratio:9/16;max-height:68svh;margin:0 auto;background:#050507}
+.ae-feed>.ae-video-card .ae-player-wrap.is-landscape{aspect-ratio:16/9;max-height:68svh}
+.ae-feed>.ae-video-card .ae-video-heading,.ae-feed>.ae-video-card .ae-video-meta{width:min(100%,720px);margin-inline:auto}
+@media(max-width:720px){.ae-feed{height:100svh;margin-inline:-10px;width:calc(100% + 20px)}.ae-feed>.ae-video-card{padding:8px 0;min-height:100svh}.ae-feed>.ae-video-card .ae-player-wrap{max-height:68svh}.ae-feed>.ae-video-card .ae-video-heading,.ae-feed>.ae-video-card .ae-video-meta{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.ae-feed{scroll-behavior:auto}}
