@@ -17,3 +17,9 @@ drop policy if exists "Authors can view own challenge entries" on public.pleziah
 create policy "Authors can view own challenge entries" on public.pleziah_challenge_entries for select to authenticated using(auth.uid()=user_id);
 drop policy if exists "Members submit challenge videos for review" on public.pleziah_challenge_entries;
 create policy "Members submit challenge videos for review" on public.pleziah_challenge_entries for insert to authenticated with check(auth.uid()=user_id and status='pending_review' and exists(select 1 from public.pleziah_challenges c where c.id=challenge_id and c.status='published'));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('pleziah-challenge-entries','pleziah-challenge-entries',false,104857600,array['video/mp4','video/webm','video/quicktime']) on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists "Challenge owners and approved entries can read videos" on storage.objects;
+create policy "Challenge owners and approved entries can read videos" on storage.objects for select to anon,authenticated using(bucket_id='pleziah-challenge-entries' and ((storage.foldername(name))[1]=(select auth.uid())::text or exists(select 1 from public.pleziah_challenge_entries e where e.video_url=name and e.status='published')));
+drop policy if exists "Members upload own challenge videos" on storage.objects;
+create policy "Members upload own challenge videos" on storage.objects for insert to authenticated with check(bucket_id='pleziah-challenge-entries' and (storage.foldername(name))[1]=(select auth.uid())::text);
