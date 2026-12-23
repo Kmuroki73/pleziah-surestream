@@ -14,4 +14,4 @@ class AppErrorBoundary extends Component<PropsWithChildren, { failed: boolean }>
 }
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Mercpoint could not find its root element.');
-createRoot(rootElement).render(<StrictMode><AppErrorBoundary><App/></AppErrorBoundary></StrictMode>);
+createRoot(rootElement).render(<StrictMode><AppErrorBoundary><App/></AppErrorBoundary></StrictMode>);\nif ('serviceWorker' in navigator && import.meta.env.PROD) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Mercpoint offline support could not start:', error)); }); }\n
