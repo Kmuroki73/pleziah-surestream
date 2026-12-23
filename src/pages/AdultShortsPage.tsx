@@ -56,7 +56,8 @@ type ShortRow = { id:string; video_url:string; caption:string; display_name:stri
 type FeedMode = 'for-you' | 'explore' | 'xxxshorts' | 'fetish' | 'popular';
 const sections = [
   {label:'For You',mode:'for-you' as FeedMode,icon:'✦'},
-  {label:'Explore',mode:'explore' as FeedMode,icon:'⌕'},\n  {label:'Most Liked',mode:'popular' as FeedMode,icon:'♥'},
+  {label:'Explore',mode:'explore' as FeedMode,icon:'⌕'},
+  {label:'Most Liked',mode:'popular' as FeedMode,icon:'♥'},
   {label:'Live',to:'/adult',icon:'◉'},
   {label:'XXXShorts',mode:'xxxshorts' as FeedMode,icon:'▣'},
   {label:'Erotic Books',to:'/library',icon:'▤'},
@@ -71,7 +72,8 @@ const titleOf = (v:ApiVideo) => v.title || 'Featured video';
 export default function AdultShortsPage(){
  const [searchParams]=useSearchParams();
  const [videos,setVideos]=useState<FeedVideo[]>([]);
- const [shorts,setShorts]=useState<ShortRow[]>([]);\n const [liveSessions,setLiveSessions]=useState<LiveSession[]>([]);
+ const [shorts,setShorts]=useState<ShortRow[]>([]);
+ const [liveSessions,setLiveSessions]=useState<LiveSession[]>([]);
  const [query,setQuery]=useState(searchParams.get('q')||'');
  const [activeTag,setActiveTag]=useState('');
  const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
@@ -82,7 +84,8 @@ export default function AdultShortsPage(){
  const [ageOK,setAgeOK]=useState(false);
  const [landscape,setLandscape]=useState(false);
  const [saved,setSaved]=useState<string[]>([]);
- const [page,setPage]=useState(1);\n const [likeTotals,setLikeTotals]=useState<Record<string,number>>({});
+ const [page,setPage]=useState(1);
+ const [likeTotals,setLikeTotals]=useState<Record<string,number>>({});
  useEffect(()=>{
   try{
    setPreferences(JSON.parse(localStorage.getItem('pleziah-short-preferences')||'[]'));
@@ -118,7 +121,8 @@ export default function AdultShortsPage(){
   }
   finally{setLoading(false)}
  };
- useEffect(()=>{if(marketReady&&ageOK)void load(searchParams.get('q')||'',activeTag,mode,1,false)},[marketReady,ageOK,mode]);\n useEffect(()=>{if(!supabase||!ageOK||!marketReady)return;supabase.from('pleziah_model_video_reactions').select('video_key').then(({data})=>{const counts:Record<string,number>={};for(const row of data||[])counts[row.video_key]=(counts[row.video_key]||0)+1;setLikeTotals(counts)})},[ageOK,marketReady]);
+ useEffect(()=>{if(marketReady&&ageOK)void load(searchParams.get('q')||'',activeTag,mode,1,false)},[marketReady,ageOK,mode]);
+ useEffect(()=>{if(!supabase||!ageOK||!marketReady)return;supabase.from('pleziah_model_video_reactions').select('video_key').then(({data})=>{const counts:Record<string,number>={};for(const row of data||[])counts[row.video_key]=(counts[row.video_key]||0)+1;setLikeTotals(counts)})},[ageOK,marketReady]);
  useEffect(()=>{
   if(!supabase||!marketReady||!ageOK)return;
   supabase.from('pleziah_live_sessions').select('id,title,host_name,preview_url,creator_id').eq('world','adult').eq('status','live').eq('is_published',true).order('starts_at',{ascending:false}).limit(12).then(({data})=>setLiveSessions((data||[]) as LiveSession[]));
