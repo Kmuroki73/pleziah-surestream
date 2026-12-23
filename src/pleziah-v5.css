@@ -283,3 +283,37 @@ a{color:inherit}
 
 .pz-global-category-nav{position:sticky;top:68px;z-index:29;display:flex;align-items:center;gap:8px;max-width:1180px;margin:0 auto;padding:10px 22px 12px;background:#faf7f6;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.pz-global-category-nav::-webkit-scrollbar{display:none}.pz-global-category-nav a{flex:none;padding:8px 12px;border-radius:99px;background:#f1e7eb;color:#69404e;font-size:10px;font-weight:850;white-space:nowrap}.pz-global-category-nav a:hover{background:#76223e;color:#fff}
 @media(max-width:600px){.pz-global-category-nav{top:60px;padding:8px 12px;gap:6px}.pz-global-category-nav a{padding:8px 10px;font-size:9px}}
+
+
+/* Pleziah 2026 visual system: premium, mobile-first dark editorial UI. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+:root{font-family:Outfit,Manrope,system-ui,sans-serif;--wine:#a52f62;--deep:#180d16;--muted:#b7a8b3;--line:#382635}
+body{font-family:Outfit,Manrope,system-ui,sans-serif;background:#0c080e;color:#f8eff5}
+button,input,select,textarea{font-family:inherit}
+.v5-nav{background:rgba(15,9,17,.94);border-bottom:1px solid #382635;color:#fff;backdrop-filter:blur(18px)}
+.v5-brand{color:#fff;letter-spacing:-.7px}.v5-brand b{background:linear-gradient(145deg,#e05a9a,#8e2857);border-radius:11px;box-shadow:0 7px 24px #b9367038}
+.v5-nav nav{color:#d9c8d4}.v5-nav nav a:hover,.v5-actions a:hover{color:#ff9fc9}
+.v5-main{color:#f8eff5}
+.v5-heading h2,.v5-event-detail h1,.v5-room h1,.v5-vip-page h1,.v5-profile h1{color:#fff}
+.v5-heading small,.v5-back{color:#ee8bb9}
+.v5-match,.v5-event-detail,.v5-room,.v5-vip-page,.v5-profile,.v5-auth,.v5-upload-row,.v5-world-empty{background:#171019;border-color:#3b2938;color:#f8eff5;box-shadow:0 14px 38px #0003}
+.v5-match-top small,.v5-match-foot,.v5-event-detail>p,.v5-vip-page p,.v5-profile p,.v5-upload-row small,.v5-world-empty p{color:#bbaab8}
+.v5-poll-head,.v5-match-foot{border-color:#382635}
+.v5-poll-options button,.v5-chat-form input,.v5-comments input,.v5-auth input{background:#211522;border-color:#493247;color:#fff}
+.v5-poll-options button{color:#eadce7}.v5-poll-options button.chosen{background:#49243b;border-color:#d75b98}
+.v5-chat{background:#100b12;border:1px solid #382635}
+.v5-chat article{background:#392034;color:#fff}.v5-chat article p{color:#f4e7ef}
+.v5-vip-gate{background:#321b2b;color:#fff}.v5-vip-gate p{color:#d9c2d0}
+.v5-world-card{box-shadow:0 12px 32px #0003}
+.v5-footer{border-color:#382635;color:#aa9aa8}.v5-footer a{color:#f28bb9}
+.v5-mobile{background:rgba(15,9,17,.96);border-color:#382635;box-shadow:0 -8px 24px #0006;backdrop-filter:blur(18px)}
+.v5-mobile a{color:#c7b4c2}.v5-mobile a:active{color:#ff9fc9}
+.v5-notice{background:#321b2b;color:#f5d8e7}
+.v5-empty{background:#171019;border-color:#493247;color:#cbb9c7}
+@media(max-width:600px){
+ .v5-nav{height:58px;padding:0 13px}.v5-brand{font-size:17px}
+ .v5-main{padding-top:16px}
+ .v5-world-grid{grid-template-columns:1fr 1fr}
+ .v5-world-card{min-height:155px}
+ .v5-mobile{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
