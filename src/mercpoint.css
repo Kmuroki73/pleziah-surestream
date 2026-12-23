@@ -27,3 +27,71 @@
 @media(max-width:760px){.lead-price-input{flex:1;max-width:none}}
 
 .comment-panel{padding:0 15px 14px}.comment-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-top:1px solid #f0f2f3}.comment-avatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#edf1f3;color:#405362;display:grid;place-items:center;font-size:9px;font-weight:900}.comment-row>div:last-child{min-width:0;display:grid;gap:3px}.comment-row strong{font-size:9px;color:var(--navy)}.comment-row p{font-size:10px;line-height:1.55;margin:0;color:#4e5d68;overflow-wrap:anywhere}.comment-row small,.comment-loading{font-size:8px;color:#909ba3}.comment-loading{padding:9px 0}.comment-panel .comment-form{padding:9px 0 0;margin:0;border-top:1px solid #f0f2f3}
+
+/* Mercpoint V4 mobile-first app layer */
+:root{--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{touch-action:manipulation}
+.mercpoint-app{min-height:100svh}
+.topbar{padding-top:env(safe-area-inset-top,0px)}
+.mobile-bottom-nav{padding-bottom:calc(8px + var(--safe-bottom));min-height:62px}
+.mobile-bottom-nav button{min-width:0;flex:1;min-height:44px}
+.mobile-bottom-nav button svg{width:21px;height:21px}
+.page-shell{padding-bottom:calc(84px + var(--safe-bottom))}
+.vehicle-card,.feed-card{contain:content}
+input,textarea,select{font-size:16px!important}
+.form-stack input,.form-stack textarea,.form-stack select,.comment-form input,.delivery-inputs input{min-height:44px}
+.btn,.feed-actions button,.save-car,.media-arrow,.feed-tabs button,.mobile-bottom-nav button{min-height:44px}
+.save-car{width:42px;height:42px}
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce3e8;background:#fff;color:var(--navy);border-radius:22px;padding:9px 12px;font-size:10px;font-weight:900}
+.install-app-button:hover{background:#f4f6f7}
+.install-help{position:fixed;inset:0;z-index:220;background:#091522b8;backdrop-filter:blur(7px);display:grid;place-items:center;padding:18px}
+.install-help>div{position:relative;width:min(100%,390px);background:#fff;border-radius:20px;padding:28px;box-shadow:0 24px 80px #06111e55}
+.install-help-close{position:absolute;right:16px;top:16px;border:0;background:#f1f3f5;border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+.install-help-icon{width:54px;height:54px;border-radius:16px;background:#fff0ee;color:var(--red);display:grid;place-items:center;margin-bottom:18px}
+.install-help small{font-size:9px;letter-spacing:1.7px;color:var(--red);font-weight:900}
+.install-help h2{font:900 27px/1.08 Manrope;color:var(--navy);letter-spacing:-1px;margin:10px 0}
+.install-help p{font-size:12px;line-height:1.7;color:#66737e;margin:0 0 20px}
+@media(max-width:760px){
+.topbar-inner{height:60px;padding:0 12px;gap:8px}
+.brand-lockup{gap:8px}.brand-symbol{width:32px;height:32px;border-radius:10px}
+.brand-word strong{font-size:12px;letter-spacing:1.2px}.brand-word small{font-size:7px;letter-spacing:1.2px}
+.topbar-actions{gap:7px}.topbar-actions .install-app-button{width:37px;height:37px;padding:0;border-radius:50%;font-size:0;gap:0}.topbar-actions .install-app-button svg{width:17px;height:17px}
+.topbar-actions>.header-icon{display:grid;width:36px;height:36px}
+.mobile-menu-button{width:37px;height:37px;flex:0 0 37px}
+.mobile-menu{position:absolute;left:0;right:0;top:100%;box-shadow:0 14px 25px #101d2b14;max-height:calc(100svh - 130px);overflow:auto}
+.page-shell{padding:16px 12px calc(88px + var(--safe-bottom))}
+.hero-showroom{border-radius:17px}.hero-copy{padding:25px 19px 22px}
+.hero-copy h1{font-size:clamp(39px,11vw,52px);letter-spacing:-2.4px}.hero-copy p{font-size:12px}
+.hero-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}.hero-buttons .btn{padding:12px 8px;font-size:10px}
+.hero-visual{min-height:220px}.hero-caption{left:15px;bottom:14px}
+.proof-strip{margin-top:12px;border-radius:12px}.section-heading{margin:29px 0 13px}.section-heading h2{font-size:22px}
+.vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vehicle-card{border-radius:12px}.vehicle-photo{height:auto;aspect-ratio:1.25/1}
+.stock-pill{top:7px;left:7px;padding:5px 7px;font-size:7px}.inspection-pill{left:7px;bottom:7px;padding:5px 6px;font-size:6px}
+.save-car{right:7px;top:7px;width:34px;height:34px}
+.vehicle-details{padding:10px}.vehicle-details h3{font-size:13px;line-height:1.2;margin:5px 0 9px}
+.vehicle-year{font-size:7px;letter-spacing:.7px}.vehicle-specs{gap:5px;padding-bottom:9px}
+.vehicle-specs span{font-size:8px;gap:3px}.vehicle-specs svg{width:11px;height:11px}
+.vehicle-price-row{align-items:flex-start;flex-direction:column;gap:5px;margin:9px 0}
+.vehicle-price-row strong{font-size:11px}.vehicle-price-row span{font-size:7px}
+.vehicle-details>.btn{min-height:40px;padding:8px 5px;font-size:9px;gap:4px}
+.social-promo{margin-top:28px;padding:20px;border-radius:15px}.social-promo h2{font-size:28px}
+.promo-mosaic{grid-template-rows:120px 55px}.service-grid{grid-template-columns:1fr 1fr;gap:8px}
+.service-grid>button{padding:13px;min-height:190px;border-radius:12px}.service-icon{width:36px;height:36px;margin-bottom:10px}
+.service-grid strong{font-size:14px}.service-grid p{font-size:9px}.preview-posts{grid-template-columns:1fr}
+.live-screen{padding-top:18px}.live-title-row h1,.page-title-row h1{font-size:31px}
+.feed-layout{display:block}.feed-main{max-width:none}.feed-card{border-radius:12px;margin-bottom:12px}
+.media-stage{height:auto;aspect-ratio:4/5;max-height:72svh}.feed-actions{gap:16px}.feed-actions button{min-height:42px}
+.feed-side{display:none}.feed-tabs{scrollbar-width:none}.feed-tabs::-webkit-scrollbar{display:none}
+.composer{border-radius:12px;padding:11px}.composer-tools{flex-wrap:wrap}.composer-bottom{align-items:flex-end}
+.mobile-bottom-nav{min-height:64px}.site-footer{padding-bottom:calc(82px + var(--safe-bottom))}
+.toast{bottom:calc(76px + var(--safe-bottom))}
+.modal-backdrop{padding:8px;align-items:end}.auth-modal,.standard-modal{width:100%;max-height:calc(92svh - var(--safe-bottom));border-radius:18px 18px 12px 12px;padding:18px}
+.saved-drawer{padding:18px 15px calc(20px + var(--safe-bottom))}
+}
+@media(max-width:380px){.brand-word small{display:none}.topbar-actions{gap:5px}.topbar-actions>.header-icon{display:none}.vehicle-grid{gap:7px}.vehicle-details{padding:8px}.vehicle-details h3{font-size:12px}.vehicle-specs span{font-size:7px}.vehicle-details>.btn{font-size:8px}.service-grid>button{padding:11px}.mobile-bottom-nav button span{font-size:8px}}
+@media(min-width:761px) and (max-width:1100px){.topbar-inner{gap:18px;padding:0 20px}.desktop-nav{gap:14px}.desktop-nav button{font-size:10px}.page-shell{padding-left:20px;padding-right:20px}.vehicle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(hover:none){.vehicle-card:hover,.service-grid>button:hover{transform:none;box-shadow:none}.vehicle-card:hover .vehicle-photo img{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
