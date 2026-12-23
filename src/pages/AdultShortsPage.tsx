@@ -50,6 +50,7 @@ const shuffleWithinUploadBatch = (items:FeedVideo[]) => {
       return shuffled;
     });
 };
+type LiveSession={id:string;title:string;host_name:string;preview_url:string|null;creator_id:string|null};
 type ShortRow = { id:string; video_url:string; caption:string; display_name:string; hashtags?:string[]; created_at:string; media_type?:string };
 type FeedMode = 'for-you' | 'explore' | 'xxxshorts' | 'fetish';
 const sections = [
@@ -69,7 +70,7 @@ const titleOf = (v:ApiVideo) => v.title || 'Featured video';
 export default function AdultShortsPage(){
  const [searchParams]=useSearchParams();
  const [videos,setVideos]=useState<FeedVideo[]>([]);
- const [shorts,setShorts]=useState<ShortRow[]>([]);
+ const [shorts,setShorts]=useState<ShortRow[]>([]);\n const [liveSessions,setLiveSessions]=useState<LiveSession[]>([]);
  const [query,setQuery]=useState(searchParams.get('q')||'');
  const [activeTag,setActiveTag]=useState('');
  const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
@@ -136,6 +137,7 @@ export default function AdultShortsPage(){
   else void navigator.clipboard?.writeText(location.href);
  };
  const activeLabel=sections.find(s=>'mode'in s&&s.mode===mode)?.label||'For You';
+ const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}><div className="ae-video-heading"><div><span className="ae-kicker"><Radio size={12}/> LIVE NOW · VERIFIED HOST</span><h2>{s.title||s.host_name}</h2></div></div><div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}</div><div className="ae-video-meta"><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div></article>;
  const renderVideo=(v:FeedVideo,index:number)=>{
   const id=String(v.id??index),player=playerOf(v);
   const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
@@ -164,7 +166,7 @@ export default function AdultShortsPage(){
     <div className="ae-feed-head" id="ae-feed-start"><div><span className="ae-kicker">YOUR DISCOVERY FEED</span><h2>{activeTag?'#'+activeTag:activeLabel}</h2></div><div className="ae-feed-controls"><button className={!landscape?'selected':''} onClick={()=>setLandscape(false)}>Auto</button><button className={landscape?'selected':''} onClick={()=>setLandscape(true)}>Landscape</button></div></div>
     <div className="ae-tags"><button className={!activeTag?'selected':''} onClick={()=>{setActiveTag('');void load(query,'',mode,1,false)}}>All</button>{allTags.map(t=><button key={t} className={activeTag===t?'selected':''} onClick={()=>{setActiveTag(t);void load(query,t,mode)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-preferences"><small>PERSONALISE FOR YOU</small>{allTags.slice(0,12).map(t=><button key={t} className={preferences.includes(t)?'selected':''} onClick={()=>togglePreference(t)}>{preferences.includes(t)?'✓ ':''}#{t.replace(/-/g,' ')}</button>)}{preferences.length>0&&<button onClick={()=>{setPreferences([]);try{localStorage.removeItem('pleziah-short-preferences')}catch{}}}>Clear interests</button>}</div>
-    {!ageOK?<section className="ae-gate"><ShieldCheck size={24}/><h2>Adults only</h2><p>Adult content is restricted. Age confirmation here is only an additional prompt, not legally sufficient age verification.</p><button onClick={()=>{localStorage.setItem('pleziah-18-confirmed-v2','yes');setAgeOK(true)}}>I am 18 or older</button></section>:!marketReady?<section className="ae-gate"><ShieldCheck size={24}/><h2>Not available yet</h2><p>The adult catalogue is disabled for this location until Pleziah completes the required age-assurance and market approvals.</p></section>:error&&visible.length===0?<p className="ae-error">{error}</p>:loading&&visible.length===0?<div className="ae-loading"><RefreshCw size={18}/> Loading videos…</div>:<>{error&&<p className="ae-error">{error}</p>}<div className="ae-feed">{visible.map((v,i)=><Fragment key={String(v.id??i)}>{renderVideo(v,i)}{(i+1)%5===0&&<Link to="/adult" className="ae-live-insert"><span><Radio size={20}/></span><div><small>AFTER {i+1} SHORTS</small><strong>Step into Pleziah Live</strong><p>Explore live creators and rooms.</p></div><b>Open Live →</b></Link>}</Fragment>)}</div></>}
+    {!ageOK?<section className="ae-gate"><ShieldCheck size={24}/><h2>Adults only</h2><p>Adult content is restricted. Age confirmation here is only an additional prompt, not legally sufficient age verification.</p><button onClick={()=>{localStorage.setItem('pleziah-18-confirmed-v2','yes');setAgeOK(true)}}>I am 18 or older</button></section>:!marketReady?<section className="ae-gate"><ShieldCheck size={24}/><h2>Not available yet</h2><p>The adult catalogue is disabled for this location until Pleziah completes the required age-assurance and market approvals.</p></section>:error&&visible.length===0&&liveSessions.length===0?<p className="ae-error">{error}</p>:loading&&visible.length===0&&liveSessions.length===0?<div className="ae-loading"><RefreshCw size={18}/> Loading videos…</div>:<>{error&&<p className="ae-error">{error}</p>}<div className="ae-feed">{liveSessions.map(renderLive)}{visible.map((v,i)=><Fragment key={String(v.id??i)}>{renderVideo(v,i)}{(i+1)%5===0&&<Link to="/adult" className="ae-live-insert"><span><Radio size={20}/></span><div><small>AFTER {i+1} SHORTS</small><strong>Step into Pleziah Live</strong><p>Explore live creators and rooms.</p></div><b>Open Live →</b></Link>}</Fragment>)}</div></>}
     {ageOK&&marketReady&&visible.length>0&&<button className="ae-load-more" onClick={()=>void load(query,activeTag,mode,page+1,true)} disabled={loading}>{loading?'Loading…':'Load more shorts'}</button>}
      {ageOK&&marketReady&&shorts.length>0&&<section className="ae-originals"><div className="ae-feed-head"><div><span className="ae-kicker">PLEZIAH ORIGINALS</span><h2>Community Shorts</h2></div><span>{shorts.length} clips</span></div><div className="ae-original-grid">{shorts.map(s=><article key={s.id}><video src={s.video_url} controls playsInline preload="metadata"/><div><b>{s.display_name}</b><p>{s.caption}</p><button onClick={()=>share(s.caption)}><Share2 size={14}/> Share</button></div></article>)}</div></section>}
    </section>
