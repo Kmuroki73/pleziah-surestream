@@ -20,28 +20,32 @@ const githubFeed: FeedVideo[] = GITHUB_SHORTS.map(item => ({
   fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
   published_at: item.publishedAt, _source: 'github'
 }));
+// Keep the newest upload days prominent, but shuffle clips within each day.
+ // The previous implementation grouped by the exact upload timestamp. Most
+ // clips had unique timestamps, so those one-item groups never changed order.
 const shuffleWithinUploadBatch = (items:FeedVideo[]) => {
   const groups = new Map<string,FeedVideo[]>();
   for (const item of items) {
     const raw = item.feedDate || item.published_at || '';
     const time = Date.parse(raw);
-    const key = Number.isFinite(time) ? new Date(time).toISOString() : '';
+    const key = Number.isFinite(time) ? new Date(time).toISOString().slice(0,10) : 'older';
     const group = groups.get(key) || [];
     group.push(item);
     groups.set(key,group);
   }
   return [...groups.entries()]
     .sort(([a],[b]) => {
-      if (!a) return b ? 1 : 0;
-      if (!b) return -1;
+      if (a === 'older') return 1;
+      if (b === 'older') return -1;
       return b.localeCompare(a);
     })
     .flatMap(([,group]) => {
-      for (let i=group.length-1;i>0;i--) {
+      const shuffled = [...group];
+      for (let i=shuffled.length-1;i>0;i--) {
         const j=Math.floor(Math.random()*(i+1));
-        [group[i],group[j]]=[group[j],group[i]];
+        [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
       }
-      return group;
+      return shuffled;
     });
 };
 type ShortRow = { id:string; video_url:string; caption:string; display_name:string; hashtags?:string[]; created_at:string; media_type?:string };
