@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import {
-  ArrowDownRight, ArrowRight, Bell, CalendarDays, CarFront, Check, CheckCircle2,
+  ArrowDownRight, ArrowRight, Bell, Download, CalendarDays, CarFront, Check, CheckCircle2,
   ChevronDown, ChevronLeft, ChevronRight, CircleUserRound, ClipboardList, Clock3,
   Compass, FileCheck2, FileText, Flame, Fuel, Gauge, Heart, ImagePlus, KeyRound,
   LayoutGrid, LogOut, MapPin, Menu, MessageCircle, MoreHorizontal, PackageCheck,
@@ -262,6 +262,7 @@ function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [vehicles, setVehicles] = useState<Vehicle[]>(DEMO_VEHICLES);
@@ -282,6 +283,17 @@ function App() {
   const [orderPayment, setOrderPayment] = useState('M-Pesa');
   const [commentsByPost, setCommentsByPost] = useState<Record<string, any[]>>({});
   const isStaff = profile?.role === 'admin' || profile?.role === 'staff';
+  useEffect(() => {
+    const capture = (event: Event) => { event.preventDefault(); setInstallPrompt(event); };
+    window.addEventListener('beforeinstallprompt', capture);
+    return () => window.removeEventListener('beforeinstallprompt', capture);
+  }, []);
+  const installApp = async () => {
+    if (!installPrompt) { window.alert('To install Mercpoint, open your browser menu and choose Install app or Add to Home screen. On iPhone, tap Share, then Add to Home Screen.'); return; }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === 'accepted') setInstallPrompt(null);
+  };
   const configured = Boolean(db);
 
   const notify = (value: string) => { setToast(value); window.setTimeout(() => setToast(''), 3600); };
@@ -443,7 +455,7 @@ function App() {
     <header className="topbar">
       <div className="topbar-inner"><Brand onClick={() => nav('home')}/>
         <nav className="desktop-nav">{menuItems.map(item => <button key={item.id} className={screen === item.id ? 'active' : ''} onClick={() => nav(item.id)}>{item.label}</button>)}</nav>
-        <div className="topbar-actions"><button className="header-icon" onClick={() => nav('orders')} aria-label="Orders"><ClipboardList size={19}/></button><button className="header-icon" onClick={() => setShowSaved(v => !v)} aria-label="Saved vehicles"><Heart size={19}/></button>
+        <div className="topbar-actions"><button className="install-app-button" onClick={installApp}><Download size={15}/><span>Install app</span></button><button className="header-icon" onClick={() => nav('orders')} aria-label="Orders"><ClipboardList size={19}/></button><button className="header-icon" onClick={() => setShowSaved(v => !v)} aria-label="Saved vehicles"><Heart size={19}/></button>
           {session ? <div className="account-wrap"><button className="account-button" onClick={() => setShowAccountMenu(v => !v)}><span className="avatar avatar-user">{(profile?.full_name || 'M').charAt(0).toUpperCase()}</span><span className="account-name">{profile?.full_name || 'My account'}</span><ChevronDown size={14}/></button>{showAccountMenu && <div className="account-menu"><button onClick={() => nav('account')}><CircleUserRound size={16}/> My account</button><button onClick={() => nav('orders')}><ClipboardList size={16}/> My orders</button><button onClick={() => setShowSaved(true)}><Heart size={16}/> Saved vehicles</button>{isStaff && <button onClick={() => nav('admin')}><LayoutGrid size={16}/> Staff studio</button>}<button onClick={signOut}><LogOut size={16}/> Sign out</button></div>}</div> : <button className="btn btn-primary btn-signin" onClick={() => setShowAuth(true)}>Sign in <ArrowRight size={15}/></button>}
           <button className="mobile-menu-button" onClick={() => setMobileMenu(v => !v)} aria-label="Open navigation">{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
