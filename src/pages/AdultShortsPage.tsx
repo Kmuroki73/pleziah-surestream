@@ -70,7 +70,7 @@ export default function AdultShortsPage(){
  const [searchParams]=useSearchParams();
  const [videos,setVideos]=useState<FeedVideo[]>([]);
  const [shorts,setShorts]=useState<ShortRow[]>([]);
- const [query,setQuery]=useState('');
+ const [query,setQuery]=useState(searchParams.get('q')||'');
  const [activeTag,setActiveTag]=useState('');
  const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
  const [loading,setLoading]=useState(false);
@@ -116,7 +116,7 @@ export default function AdultShortsPage(){
   }
   finally{setLoading(false)}
  };
- useEffect(()=>{if(marketReady&&ageOK)void load('',activeTag,mode,1,false)},[marketReady,ageOK,mode]);
+ useEffect(()=>{if(marketReady&&ageOK)void load(searchParams.get('q')||'',activeTag,mode,1,false)},[marketReady,ageOK,mode]);
  useEffect(()=>{
   if(!supabase||!marketReady||!ageOK)return;
   supabase.from('pleziah_shorts').select('id,video_url,caption,display_name,hashtags,created_at,media_type').eq('world','adult').eq('publication_status','published').order('created_at',{ascending:false}).limit(60).then(({data})=>setShorts((data||[]) as ShortRow[]));
