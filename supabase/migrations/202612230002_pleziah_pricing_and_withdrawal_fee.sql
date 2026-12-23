@@ -5,6 +5,10 @@ update public.pleziah_chat_packages set price_usd=message_credits*0.25 where bil
 alter table public.pleziah_creators alter column media_pack_price set default 1.50;
 update public.pleziah_creators set media_pack_price=1.50 where media_pack_enabled=true;
 update public.pleziah_media set price=1.50,updated_at=now() where media_type='media_pack';
+alter table public.pleziah_media drop constraint if exists pleziah_media_pack_fixed_price;
+alter table public.pleziah_media add constraint pleziah_media_pack_fixed_price check(media_type<>'media_pack' or price=1.50);
+alter table public.pleziah_creators drop constraint if exists pleziah_creator_pack_fixed_price;
+alter table public.pleziah_creators add constraint pleziah_creator_pack_fixed_price check(not media_pack_enabled or media_pack_price=1.50);
 
 create or replace function public.pleziah_request_withdrawal(p_amount_usd numeric,p_payout_method text,p_payout_destination text,p_country_code char(2) default 'ZZ')
 returns jsonb language plpgsql security definer set search_path=public as $$
