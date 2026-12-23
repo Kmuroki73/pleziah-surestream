@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import './AdultShortsPage.css';
 import { GITHUB_SHORTS } from '../data/githubShorts';
 import PleziahChatPanel from '../components/PleziahChatPanel';
+import ShortsStories from '../components/ShortsStories';
+import {MODEL_CLIPS_BY_FILE} from '../data/modelShorts';
 
 type ApiTag = string | { name?: string; slug?: string };
 type ApiVideo = {
@@ -14,10 +16,10 @@ type ApiVideo = {
   player_url?: string; duration?: string | number; duration_seconds?: number;
   view_count?: number; published_at?: string;
 };
-type FeedVideo = ApiVideo & { _source:'adultembed'|'github'; fileUrl?:string; fileName?:string; feedDate?:string };
+type FeedVideo = ApiVideo & { _source:'adultembed'|'github'; fileUrl?:string; fileName?:string; feedDate?:string; modelName?:string };
 const githubFeed: FeedVideo[] = GITHUB_SHORTS.map(item => ({
-  id: `github-${item.fileName}`, title: item.fileName, description: 'Original Pleziah video.',
-  fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
+  id: `github-${item.fileName}`, title: MODEL_CLIPS_BY_FILE.get(item.fileName)?.screenName||item.fileName, description: MODEL_CLIPS_BY_FILE.has(item.fileName)?'Featured model short · screen name':'Original Pleziah video.',
+  modelName:MODEL_CLIPS_BY_FILE.get(item.fileName)?.screenName, fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
   published_at: item.publishedAt, _source: 'github'
 }));
 // Keep the newest upload days prominent, but shuffle clips within each day.
@@ -138,7 +140,7 @@ export default function AdultShortsPage(){
   const id=String(v.id??index),player=playerOf(v);
   const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
   return <article className="ae-video-card" key={id}>
-   <div className="ae-video-heading"><div><span className="ae-kicker">PLEZIAH SHORTS</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
+   <div className="ae-video-heading"><div><span className="ae-kicker">{v.modelName?'FEATURED MODEL · STAGE NAME':'PLEZIAH SHORTS'}</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
     {v._source==='github'&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
    </div>
@@ -150,6 +152,7 @@ export default function AdultShortsPage(){
   </article>;
  };
  return <main className="ae-page">
+  <ShortsStories/>
   <header className="ae-site-header"><Link to="/" className="ae-site-brand"><b>P</b> PLEZIAH</Link><nav><Link to="/">Home</Link><Link to="/adult">Live</Link><Link to="/conversations">Chats</Link><Link to="/wallet">Wallet</Link><Link to="/models">Creators</Link><Link to="/posts">Posts</Link><Link to="/profile">Profile</Link></nav></header>
   <nav className="ae-mobile-categories ae-categories-top" aria-label="Pleziah categories">{sections.map(s=>'to'in s?<Link key={s.label} to={s.to || '/adult'}>{s.label}</Link>:<button key={s.label} className={mode===s.mode?'active':''} onClick={()=>{setMode(s.mode!);setActiveTag('')}}>{s.label}</button>)}</nav>
   <div className="ae-topline"><div><span className="ae-kicker">PLEZIAH · DISCOVERY</span><h1>Find your next favourite.</h1></div><div className="ae-search"><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&load()} placeholder="Search videos, creators or tags"/><button onClick={()=>load(query,activeTag,mode,1,false)} disabled={loading}><RefreshCw size={15}/></button></div></div>
