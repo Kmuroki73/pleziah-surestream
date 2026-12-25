@@ -17,7 +17,7 @@ type ApiVideo = {
   player_url?: string; duration?: string | number; duration_seconds?: number;
   view_count?: number; published_at?: string;
 };
-type FeedVideo = ApiVideo & { _source:'adultembed'|'github'; fileUrl?:string; fileName?:string; feedDate?:string; modelName?:string };
+type FeedVideo = ApiVideo & { _source:'adultembed'|'github'|'r2'; fileUrl?:string; fileName?:string; feedDate?:string; modelName?:string; modelId?:string; storageKey?:string; lane?:string };
 const githubFeed: FeedVideo[] = GITHUB_SHORTS.map(item => ({
   id: `github-${item.fileName}`, title: MODEL_CLIPS_BY_FILE.get(item.fileName)?.screenName||item.fileName, description: MODEL_CLIPS_BY_FILE.has(item.fileName)?'Featured model short · screen name':'Original Pleziah video.',
   modelName:MODEL_CLIPS_BY_FILE.get(item.fileName)?.screenName, fileUrl: item.videoUrl, fileName: item.fileName, feedDate: item.publishedAt,
@@ -102,6 +102,21 @@ export default function AdultShortsPage(){
    if(tag)params.set('tags',tag);
    if(feed==='fetish'&&!tag)params.set('query','fetish');
    params.set('max_duration','600');
+   if(feed==='xxxshorts'){
+    const r=await fetch('/api/model-videos',{cache:'no-store'});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||'R2 video catalogue unavailable');
+    const results:FeedVideo[]=(Array.isArray(d.videos)?d.videos:[])
+     .map((video:any)=>({
+      id:video.id,title:video.title,description:video.caption||'A featured Pleziah model short.',
+      modelId:video.modelId,modelName:video.modelName,fileUrl:video.playbackUrl,
+      fileName:String(video.storageKey||'').split('/').pop()||'Pleziah video',
+      storageKey:video.storageKey,lane:video.lane,feedDate:video.uploadedAt,
+      published_at:video.uploadedAt,_source:'r2' as const
+     }))
+     .filter(video=>!term.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+    setVideos(results);setPage(1);return;
+   }
    const r=await fetch('/api/adult-videos?'+params.toString());
    const d=await r.json();
    if(!r.ok)throw new Error(d.error||'Video catalogue unavailable');
@@ -146,18 +161,17 @@ export default function AdultShortsPage(){
  const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}><div className="ae-video-heading"><div><span className="ae-kicker"><Radio size={12}/> LIVE NOW · VERIFIED HOST</span><h2>{s.title||s.host_name}</h2></div></div><div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}</div><ModelVideoEngagement videoKey={'live-'+s.id}/><div className="ae-video-meta"><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div></article>;
  const renderVideo=(v:FeedVideo,index:number)=>{
   const id=String(v.id??index),player=playerOf(v);
-  const modelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
   return <article className="ae-video-card" key={id}>
-   <div className="ae-video-heading"><div><span className="ae-kicker">{v.modelName?'FEATURED MODEL · STAGE NAME':'PLEZIAH SHORTS'}</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
+   <div className="ae-video-heading"><div><span className="ae-kicker">{v.modelName?'FEATURED MODEL · '+v.modelName.toUpperCase():v._source==='r2'?'PLEZIAH XXXSHORTS':'PLEZIAH SHORTS'}</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
-    {v._source==='github'&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
+    {(v._source==='github'||v._source==='r2')&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
    </div>
    <ModelVideoEngagement videoKey={id} onLike={()=>setLikeTotals(old=>({...old,[id]:(old[id]||0)+1}))}/>
    <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);togglePreference(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
-    {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:<small className="ae-ad-note">Original Pleziah video · served from the GitHub media library.</small>}
+    {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:v._source==='r2'?<small className="ae-ad-note">Pleziah original · securely streamed from Cloudflare R2.</small>:<small className="ae-ad-note">Original Pleziah video · served from the legacy GitHub media library.</small>}
    </div>
-   <PleziahChatPanel videoId={id} initialModelId={modelIds[index%modelIds.length]}/>
+   {v._source==='r2'&&v.modelId&&<PleziahChatPanel videoId={id} initialModelId={v.modelId} lockModel/>}
   </article>;
  };
  return <main className="ae-page">
