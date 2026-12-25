@@ -57,7 +57,58 @@ begin
   end if;
 
   if p_storage_key is null
-     or p_storage_key !~ '^pleziah/pleziah/(models|shorts|[^/]+)/.+\.(mp4|m4v|mov|webm)$'
+     or p_storage_key !~* '^pleziah/pleziah/.+\.(mp4|m4v|mov|webm)
+     or p_storage_key ~ '(^|/)\.\.?(/|$)' then
+    raise exception 'Storage key must point to a video inside the Pleziah R2 folder';
+  end if;
+
+  if p_lane not in ('models','shorts','other') then
+    raise exception 'Invalid video lane';
+  end if;
+
+  if p_status not in ('draft','published','archived') then
+    raise exception 'Invalid publication status';
+  end if;
+
+  if coalesce(char_length(trim(p_title)),0) < 1 or char_length(p_title) > 160
+     or char_length(coalesce(p_caption,'')) > 1000 then
+    raise exception 'Enter a valid video title and caption';
+  end if;
+
+  if not exists (
+    select 1 from public.pleziah_ai_models
+    where id = p_model_id
+      and is_published = true
+      and age_verified = true
+      and age between 21 and 35
+  ) then
+    raise exception 'Choose a published model with verified adult age (21–35)';
+  end if;
+
+  insert into public.pleziah_model_videos
+    (storage_key,lane,model_id,title,caption,status,sort_order,updated_at)
+  values
+    (p_storage_key,p_lane,p_model_id,trim(p_title),coalesce(trim(p_caption),''),p_status,coalesce(p_sort_order,0),now())
+  on conflict (storage_key) do update set
+    lane = excluded.lane,
+    model_id = excluded.model_id,
+    title = excluded.title,
+    caption = excluded.caption,
+    status = excluded.status,
+    sort_order = excluded.sort_order,
+    updated_at = now()
+  returning id into v_id;
+
+  return jsonb_build_object('ok',true,'id',v_id,'storage_key',p_storage_key,'status',p_status);
+end;
+$$;
+
+revoke all on function public.admin_upsert_pleziah_model_video(text,text,text,text,text,text,integer) from public, anon;
+grant execute on function public.admin_upsert_pleziah_model_video(text,text,text,text,text,text,integer) to authenticated;
+
+comment on table public.pleziah_model_videos is
+  'Metadata-only catalogue for videos stored in Cloudflare R2. Every published video must have an explicit, age-verified model_id. The member chatting with the model remains the recipient of eligible $0.25 rewards.';
+
      or p_storage_key ~ '(^|/)\.\.?(/|$)' then
     raise exception 'Storage key must point to a video inside the Pleziah R2 folder';
   end if;
