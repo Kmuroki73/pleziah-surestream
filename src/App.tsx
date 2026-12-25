@@ -3,6 +3,7 @@ import SportsWorlds from './pages/SportsWorlds';
 import CreatorDiscoveryPage from './pages/CreatorDiscoveryPage';
 import PostFeedPage from './pages/PostFeedPage';
 import AdminDashboard from './pages/AdminDashboard';
+import ModelMediaAdminPage from './pages/ModelMediaAdminPage';
 import AdultShortsPage from './pages/AdultShortsPage';
 import ShortsCreatorPage from './pages/ShortsCreatorPage';
 import ChallengesPage from './pages/ChallengesPage';
@@ -24,6 +25,7 @@ function AppRoutes(){
     <Routes>
       <Route path="/" element={<AdultShortsPage/>}/>
       <Route path="/central-admin/finance" element={<PleziahFinanceAdmin/>}/>
+      <Route path="/central-admin/model-media" element={<ModelMediaAdminPage/>}/>
       <Route path="/central-admin/*" element={<AdminDashboard/>}/>
       <Route path="/dash/*" element={<AdminDashboard/>}/>
       <Route path="/wallet" element={<PleziahWalletPage/>}/>
