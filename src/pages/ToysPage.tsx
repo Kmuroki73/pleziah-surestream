@@ -100,7 +100,7 @@ const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';
           <span className="pz-kicker">VIDEO & PRODUCT PICKS</span>
           <h2>Featured discoveries</h2>
         </div>
-        <div className="pz-product-grid">
+        <div className="pz-product-grid pz-toys-grid">
           {items.map(p => (
             <article className="pz-product-card pz-toy-card" key={p.id}>
               {p.video_url ? (
