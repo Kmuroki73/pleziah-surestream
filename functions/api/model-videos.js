@@ -52,12 +52,18 @@ export async function onRequestGet({ request, env }) {
       return json({ ok: true, prefix, total: videos.length, videos, mappingReady: Array.isArray(mappings) });
     }
 
+    // Shorts under the curated R2 shorts/ prefix do not depend on the
+    // model-mapping tables. Keep them available even while that schema is
+    // being installed; only the models/ lane requires the mapping tables.
     const mappings = await serviceDb(env,
       "/rest/v1/pleziah_model_videos?select=id,storage_key,lane,model_id,title,caption,sort_order&status=eq.published&order=sort_order.asc,created_at.desc"
-    );
+    ).catch(error => {
+      console.warn("Pleziah model catalogue is not ready; returning curated R2 Shorts only.", error);
+      return [];
+    });
     const modelRows = await serviceDb(env,
       "/rest/v1/pleziah_ai_models?select=id,display_name,age,age_verified,is_published"
-    );
+    ).catch(() => []);
     const modelById = new Map((Array.isArray(modelRows) ? modelRows : [])
       .filter(model => model.is_published && model.age_verified && Number(model.age) >= 21 && Number(model.age) <= 35)
       .map(model => [model.id, model]));
