@@ -4,3 +4,29 @@
 .pz-challenges-next .pz-section-hero{background:radial-gradient(ellipse at 82% 12%,#5b2245,#211421 55%,#151018);border:1px solid #4c2b45}.pz-challenges-next .pz-section-hero .pz-action-primary{display:inline-flex;align-items:center;gap:7px;margin-top:12px}.pz-hashtag-input{display:flex;align-items:center;gap:8px;border:1px solid #47374a;border-radius:9px;padding-left:10px;color:#d99ab9}.pz-hashtag-input input{flex:1;min-width:0;border:0!important}.pz-challenge-next-card{border:1px solid #38283a;background:linear-gradient(145deg,#18131c,#120f15)}.pz-challenge-rank{display:flex;align-items:center;gap:7px;color:#e9a6c6;font-size:9px;font-weight:850}.pz-challenge-next-card h3{margin-top:11px}.pz-challenge-search{display:flex;align-items:center;gap:7px;margin:12px 0;padding:10px;border:1px solid #483449;border-radius:9px;background:#211722;color:#e9b4d0;font-size:9px;font-weight:850}.pz-entry-box{display:grid;gap:7px;margin-top:10px;padding-top:11px;border-top:1px solid #342836}.pz-entry-pick{display:flex;align-items:center;gap:7px;overflow:hidden;padding:9px;border:1px dashed #62465e;border-radius:8px;color:#dbadca;font-size:9px;white-space:nowrap;text-overflow:ellipsis}.pz-entry-pick input{display:none}.pz-entry-box>input{width:100%;padding:9px;border:1px solid #3b2e40;border-radius:8px;background:#0e0b11;color:#fff;font-size:10px}.pz-entry-box>button{display:flex;justify-content:center;align-items:center;gap:6px;padding:10px;border:0;border-radius:8px;background:linear-gradient(100deg,#9d3469,#d94c8b);color:#fff;font-size:9px;font-weight:850}.pz-entry-box>button:disabled{opacity:.45}.pz-challenge-empty{padding:35px;text-align:center;color:#c2b4c4;border:1px dashed #47364b;border-radius:12px}.pz-challenge-empty svg{color:#e5a3c3}
 
 .pz-challenge-entries{display:grid;gap:7px;margin-top:9px}.pz-challenge-entries article{overflow:hidden;border:1px solid #382b3b;border-radius:9px;background:#0c0a0f}.pz-challenge-entries video{display:block;width:100%;max-height:260px;background:#050407}.pz-challenge-entries article p{margin:7px 9px;color:#d7c9d9;font-size:9px}
+
+/* Full-width media-first affiliate shop. */
+.pz-toys-page{width:100%;max-width:none;margin:0;padding:12px clamp(12px,2.2vw,32px) 40px}
+.pz-toys-page .pz-section-hero,.pz-toys-page .pz-partners-section,.pz-toys-page .pz-catalogue-section{width:100%;max-width:none}
+.pz-toys-page .pz-section-hero{border-radius:18px}
+.pz-toys-grid{grid-template-columns:1fr;gap:18px}
+.pz-toy-card{display:grid;grid-template-columns:1fr;width:100%;border-radius:15px}
+.pz-toy-card>video,.pz-toy-card>img{display:block;width:100%;height:min(78svh,980px);max-height:none;aspect-ratio:auto;object-fit:cover;background:#050507}
+.pz-toy-card .pz-product-copy{padding:clamp(14px,2vw,26px)}
+.pz-toy-card .pz-product-copy h3{font-size:clamp(18px,2vw,27px)}
+.pz-toy-card .pz-product-copy p{max-width:1000px;font-size:12px;line-height:1.7}
+.pz-toy-card .pz-action-primary{width:max-content;min-width:190px}
+.pz-toys-page .pz-partners-section{margin:25px 0}
+.pz-toys-page .pz-partners-section .pz-product-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.pz-toys-page .pz-partner-feature{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:stretch}
+.pz-toys-page .pz-partner-mark{min-height:150px}
+.pz-toys-page .pz-partner-status{font-size:10px;color:#d4b9ca}
+.pz-toys-page .pz-affiliate-tracker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:720px){
+ .pz-toys-page{padding:8px 10px 28px}
+ .pz-toy-card>video,.pz-toy-card>img{height:72svh}
+ .pz-toy-card .pz-action-primary{width:100%}
+ .pz-toys-page .pz-partners-section .pz-product-grid{grid-template-columns:1fr}
+ .pz-toys-page .pz-partner-feature{grid-template-columns:84px minmax(0,1fr)}
+ .pz-toys-page .pz-partner-mark{min-height:120px}
+}
