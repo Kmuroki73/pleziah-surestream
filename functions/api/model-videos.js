@@ -64,13 +64,13 @@ export async function onRequestGet({ request, env }) {
     const videos = [];
     for (const row of Array.isArray(mappings) ? mappings : []) {
       const model = modelById.get(row.model_id);
-      if (!model || !isVideoKey(row.storage_key, prefix)) continue;
+      if (!model || row.lane !== "models" || !isVideoKey(row.storage_key, prefix)) continue;
       const object = await env.PLEZIAH_R2.head(row.storage_key);
       if (!object) continue;
       videos.push({
         id: row.id,
         storageKey: row.storage_key,
-        lane: row.lane,
+        lane: "models",
         title: row.title,
         caption: row.caption || "",
         modelId: row.model_id,
@@ -80,6 +80,29 @@ export async function onRequestGet({ request, env }) {
         playbackUrl: "/api/model-video?key=" + encodeURIComponent(row.storage_key)
       });
     }
+
+    // The curated shorts/ folder is a separate feed source. It does not need
+    // a model profile, so clips there can appear in XXXShorts without
+    // fabricating a model assignment.
+    const shortObjects = await listR2VideoObjects(env.PLEZIAH_R2, prefix);
+    for (const object of shortObjects) {
+      if (!isVideoKey(object.key, prefix) || videoLane(object.key, prefix) !== "shorts") continue;
+      const custom = object.customMetadata || {};
+      videos.push({
+        id: "r2-short:" + object.key,
+        storageKey: object.key,
+        lane: "shorts",
+        title: String(custom.title || object.key.slice(prefix.length).split("/").pop() || "Pleziah Short"),
+        caption: String(custom.caption || ""),
+        modelId: null,
+        modelName: null,
+        size: object.size || 0,
+        uploadedAt: object.uploaded?.toISOString?.() || null,
+        playbackUrl: "/api/model-video?key=" + encodeURIComponent(object.key)
+      });
+    }
+
+    videos.sort((a, b) => String(b.uploadedAt || "").localeCompare(String(a.uploadedAt || "")));
     return json({ ok: true, total: videos.length, videos });
   } catch (error) {
     console.error("Pleziah R2 catalogue failed", error);
