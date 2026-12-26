@@ -75,8 +75,8 @@ begin
  else v_schedule:=(date_trunc('month',v_today)+interval '1 month')::date;
  end if;
  v_fee:=case when p_fast then 20 else 0 end;v_net:=p_amount_usd-v_fee;v_needed:=round(p_amount_usd/0.25)::integer;
- insert into public.pleziah_withdrawal_requests(user_id,gross_amount_usd,platform_fee_usd,net_amount_usd,payout_method,payout_destination,country_code,scheduled_for,fast_withdrawal)
- values(auth.uid(),p_amount_usd,v_fee,0,'PayPal',trim(p_payout_destination),coalesce(p_country_code,'ZZ'),v_schedule,p_fast) returning id into v_id;
+ insert into public.pleziah_withdrawal_requests(user_id,gross_amount_usd,platform_fee_usd,net_amount_usd,platform_fee_rate,payout_method,payout_destination,country_code,scheduled_for,fast_withdrawal)
+ values(auth.uid(),p_amount_usd,v_fee,v_net,0,'PayPal',trim(p_payout_destination),coalesce(p_country_code,'ZZ'),v_schedule,p_fast) returning id into v_id;
  for r in select id from public.pleziah_reward_ledger where user_id=auth.uid() and status='available' order by created_at,id for update skip locked
  loop exit when v_count>=v_needed;update public.pleziah_reward_ledger set status='reserved' where id=r.id;v_count:=v_count+1;end loop;
  if v_count<>v_needed then raise exception 'Could not reserve the full withdrawal amount';end if;
