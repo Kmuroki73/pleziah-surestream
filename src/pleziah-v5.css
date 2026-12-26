@@ -324,7 +324,6 @@ button,input,select,textarea{font-family:inherit}
 
 
 /* PLEZIAH AFTER DARK — visual refresh layered over the full existing design system. */
-0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 :root{font-family:Outfit,Manrope,system-ui,sans-serif;color:#f7edf4;background:#100a12;--wine:#a64f75;--deep:#1a0d18;--muted:#b7a7b5;--line:#493148;--pz-rose:#e2b2c4;--pz-metal:#bd8e79;color-scheme:dark}
 html,body,#root{background:#100a12;color:#f7edf4}
 body{font-family:Outfit,Manrope,system-ui,sans-serif}
