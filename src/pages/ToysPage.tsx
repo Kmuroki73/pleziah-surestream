@@ -32,7 +32,9 @@ const partners = [
   },
 ];
 
-const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';\n\nexport default function ToysPage() {
+const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';
+
+export default function ToysPage() {
   const [items, setItems] = useState<Product[]>([]);
   const [country, setCountry] = useState('ZA');
   const [message, setMessage] = useState('');
@@ -131,7 +133,8 @@ const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';
           <p className="pz-inline-error">Our product videos and individual product picks are being prepared.</p>
         )}
       </section>
-      <img className="pz-affiliate-tracker" src="https://ti.tradetracker.net/?c=23432&m=1764053&a=512363&r=&t=html" alt="" width="1" height="1"/>\n      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
+      <img className="pz-affiliate-tracker" src="https://ti.tradetracker.net/?c=23432&m=1764053&a=512363&r=&t=html" alt="" width="1" height="1"/>
+      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
     </main>
   );
 }
