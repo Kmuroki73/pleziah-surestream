@@ -74,7 +74,7 @@ export default function ToysPage() {
         <div className="pz-section-heading">
           <span className="pz-kicker">OUR PARTNER STORES</span>
           <h2>Shop with our partners</h2>
-          <p>Partner destinations are being connected. Shopping links will appear once tracking and campaign permissions are confirmed.</p>
+          <p>Browse the Check.Toys collection through our tracked partner link, with individual product videos and picks appearing as their merchant feed becomes available.</p>
         </div>
         <div className="pz-product-grid pz-toys-grid">
           {partners.map(partner => (
