@@ -82,7 +82,7 @@ export async function listR2VideoObjects(bucket, prefix) {
   let cursor;
   let pageCount = 0;
   do {
-    const result = await bucket.list({ prefix, limit: 1000, cursor });
+    const result = await bucket.list({ prefix, limit: 1000, cursor, include: ["customMetadata"] });
     objects.push(...(result.objects || []));
     cursor = result.truncated ? result.cursor : undefined;
     pageCount += 1;
