@@ -1,28 +1,24 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
-const root = new URL('../dist/', import.meta.url);
-const base = await readFile(new URL('index.html', root), 'utf8');
-const pages = [
- {path:'world/cricket',title:'Cricket World | Pleziah',description:'Follow cricket stories, fan reactions and official match coverage on Pleziah.',canonical:'https://pleziah.top/world/cricket',heading:'Enter the Pleziah Cricket World'},
- {path:'world/rugby',title:'Rugby World | Pleziah',description:'Follow rugby stories, fan reactions and official match coverage on Pleziah.',canonical:'https://pleziah.top/world/rugby',heading:'Enter the Pleziah Rugby World'},
- {path:'world/boxing',title:'Boxing World | Pleziah',description:'Boxing Shorts, fight-night fan reactions, comments and community predictions on Pleziah.',canonical:'https://pleziah.top/world/boxing',heading:'Enter the Pleziah Boxing World'},
- {path:'world/football',title:'Football World | Pleziah',description:'Live football fixtures, fan Shorts, matchday rooms and community predictions on Pleziah.',canonical:'https://pleziah.top/world/football',heading:'Enter the Pleziah Football World'},
- {path:'world/basketball',title:'Basketball World | Pleziah',description:'Basketball Shorts, fan reactions and courtside conversations on Pleziah.',canonical:'https://pleziah.top/world/basketball',heading:'Enter the Pleziah Basketball World'},
- {path:'world/tennis',title:'Tennis World | Pleziah',description:'Follow tennis stories, matchday conversations and fan reactions across the global game on Pleziah.',canonical:'https://pleziah.top/world/tennis',heading:'Enter the Pleziah Tennis World'},
- {path:'world/motorsport',title:'Motorsport World | Pleziah',description:'Follow motorsport stories, race-weekend conversations and fan reactions on Pleziah.',canonical:'https://pleziah.top/world/motorsport',heading:'Enter the Pleziah Motorsport World'},
- {path:'world/mma',title:'MMA World | Pleziah',description:'MMA fight-week Shorts, fan reactions and live conversations on Pleziah.',canonical:'https://pleziah.top/world/mma',heading:'Enter the Pleziah MMA World'},
- {path:'shorts',title:'Pleziah Sports Shorts | Fan Reactions',description:'Watch and share sports Shorts, authorised highlights and fan reaction videos on Pleziah.',canonical:'https://pleziah.top/shorts',heading:'Sports Shorts and fan reactions'},
- {path:'vip',title:'Pleziah Community | Free Sports & Creator Videos',description:'Explore Pleziah sports worlds, creator videos, fan Shorts and community conversations. Free to join.',canonical:'https://pleziah.top/vip',heading:'Pleziah VIP'}
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {dirname} from 'node:path';
+const root=new URL('../dist/',import.meta.url);
+const base=await readFile(new URL('index.html',root),'utf8');
+const pages=[
+ {path:'models',title:'Verified Adult Creators & Model Profiles | Pleziah',description:'Discover verified adult creators, approved profile videos and private member chat on Pleziah.',robots:'index,follow',canonical:'https://pleziah.top/models',heading:'Discover adult creators on Pleziah'},
+ {path:'toys',title:'Adult Wellness & Intimate Lifestyle Picks | Pleziah',description:'Explore adult wellness products, creator favourites and tracked Check.Toys partner picks.',robots:'index,follow',canonical:'https://pleziah.top/toys',heading:'The Pleziah intimate edit'},
+ {path:'adult/shorts',title:'XXXShorts | Pleziah Adults-Only Video Feed',description:'Full-screen adults-only short videos and personalised creator discovery on Pleziah.',robots:'noindex,nofollow,noarchive',canonical:'https://pleziah.top/adult/shorts',heading:'Pleziah XXXShorts'},
+ {path:'profile',title:'Private Member Profile | Pleziah',description:'Manage your private Pleziah membership.',robots:'noindex,nofollow,noarchive',canonical:'https://pleziah.top/profile',heading:'Your Pleziah account'},
+ {path:'wallet',title:'Pleziah Wallet',description:'View member rewards and payout requests.',robots:'noindex,nofollow,noarchive',canonical:'https://pleziah.top/wallet',heading:'Pleziah wallet'},
+ {path:'conversations',title:'Private Conversations | Pleziah',description:'Your private conversations on Pleziah.',robots:'noindex,nofollow,noarchive',canonical:'https://pleziah.top/conversations',heading:'Private conversations'}
 ];
-for (const page of pages) {
- let html = base.replace(/<title>.*?<\/title>/s, '<title>'+page.title+'</title>');
- html = html.replace(/<meta name="description" content=".*?"\s*\/>/s, '<meta name="description" content="'+page.description+'" />');
- html = html.replace(/<link rel="canonical" href=".*?"\s*\/>/s, '<link rel="canonical" href="'+page.canonical+'" />');
- html = html.replace(/<meta property="og:title" content=".*?"\s*\/>/s, '<meta property="og:title" content="'+page.title+'" />');
- html = html.replace(/<meta property="og:description" content=".*?"\s*\/>/s, '<meta property="og:description" content="'+page.description+'" />');
- html = html.replace('<div id="root"></div>', '<div id="root"><main style="max-width:760px;margin:8vh auto;padding:24px;font-family:Arial,sans-serif;color:#281820"><h1>'+page.heading+'</h1><p>'+page.description+'</p><p>Join the live conversation, share fan reactions and use official broadcaster links. <a href="/">Explore Pleziah</a>.</p></main></div>');
- const output = new URL(page.path+'/index.html', root);
- await mkdir(dirname(output.pathname), {recursive:true});
- await writeFile(output, html, 'utf8');
+for(const page of pages){
+ let html=base.replace(/<title>.*?<\/title>/s,'<title>'+page.title+'</title>');
+ html=html.replace(/<meta name="description" content=".*?"\s*\/>/s,'<meta name="description" content="'+page.description+'" />');
+ html=html.replace(/<meta name="robots" content=".*?"\s*\/>/s,'<meta name="robots" content="'+page.robots+'" />');
+ html=html.replace(/<link rel="canonical" href=".*?"\s*\/>/s,'<link rel="canonical" href="'+page.canonical+'" />');
+ html=html.replace(/<meta property="og:title" content=".*?"\s*\/>/s,'<meta property="og:title" content="'+page.title+'" />');
+ html=html.replace(/<meta property="og:description" content=".*?"\s*\/>/s,'<meta property="og:description" content="'+page.description+'" />');
+ html=html.replace(/<meta property="og:url" content=".*?"\s*\/>/s,'<meta property="og:url" content="'+page.canonical+'" />');
+ html=html.replace(/<div id="root">[\s\S]*?<\/div>/,'<div id="root"><main style="max-width:760px;margin:8vh auto;padding:24px;font-family:system-ui,sans-serif;color:#f8eff4;background:#100a12"><h1>'+page.heading+'</h1><p>'+page.description+'</p><a href="/">Explore Pleziah</a></main></div>');
+ const output=new URL(page.path+'/index.html',root);await mkdir(dirname(output.pathname),{recursive:true});await writeFile(output,html,'utf8');
 }
-console.log('Pleziah V7 sport worlds and SEO pages generated.');
+console.log('Pleziah route-specific SEO pages generated.');

@@ -1,34 +1,47 @@
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ShieldCheck, LockKeyhole } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import './AgeGate.css';
 
-const STORAGE_KEY = 'pleziah-age-confirmed-v1';
-const ADULT_ROUTES = ['/pleziah', '/creator/dashboard', '/admin/pleziah'];
+const STORAGE_KEY = 'pleziah-age-consent-v3';
 export default function AgeGate() {
-  const location = useLocation(); const navigate = useNavigate();
-  const isAdultRoute = ADULT_ROUTES.some(path => location.pathname === path || location.pathname.startsWith(`${path}/`));
-  const [visible, setVisible] = useState(false); const [denied, setDenied] = useState(false);
+  const location = useLocation();
+  const [accepted, setAccepted] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
-    if (!isAdultRoute) { setVisible(false); setDenied(false); return; }
-    try { setVisible(localStorage.getItem(STORAGE_KEY) !== 'yes'); }
-    catch { setVisible(true); }
-  }, [isAdultRoute, location.pathname]);
-  const confirm = () => {
-    try { localStorage.setItem(STORAGE_KEY, 'yes'); } catch { /* Gate still works for this page view. */ }
-    setVisible(false);
+    let valid = false;
+    try { valid = localStorage.getItem(STORAGE_KEY) === 'yes'; } catch { valid = false; }
+    setAccepted(valid);
+  }, [location.pathname]);
+  const confirm = async (event:FormEvent) => {
+    event.preventDefault();
+    if (!checked) return;
+    try { localStorage.setItem(STORAGE_KEY, 'yes'); } catch { /* Keep the gate for this visit. */ }
+    setAccepted(true);
+    if (supabase) {
+      const {data}=await supabase.auth.getSession();
+      if(data.session) {
+        await fetch('/api/auth/consent',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+data.session.access_token},body:JSON.stringify({ageDeclared18Plus:true,termsAccepted:true})}).catch(()=>null);
+      }
+    }
   };
-  if (!visible || !isAdultRoute) return null;
-  return <div className="age-gate-backdrop" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
-    <div className="age-gate-card pz-age-gate-card">
-      <div className="pz-age-mark">P</div>
-      <span className="eyebrow">PLEZIAH · ADULTS ONLY</span>
-      <h2 id="age-gate-title">Are you 18 or older?</h2>
-      {denied ? <><p>You cannot enter Pleziah. You can return to the football experience.</p><button className="dark-button" onClick={() => navigate('/', { replace: true })}>Return to football</button></> : <>
-        <p>This section is for adults only. Confirm that you are at least 18 before entering. This declaration is not identity verification.</p>
-        <button className="lime-button age-gate-confirm" onClick={confirm}><ShieldCheck size={17} /> I am 18 or older — enter</button>
-        <button className="dark-button age-gate-deny" onClick={() => setDenied(true)}>I am under 18</button>
-        <small>Respect, consent, creator rights and privacy come first.</small>
-      </>}
-    </div>
+  if (accepted) return null;
+  return <div className="pz-age-backdrop" role="dialog" aria-modal="true" aria-labelledby="pz-age-title">
+    <form className="pz-age-card" onSubmit={confirm}>
+      <div className="pz-age-symbol">P</div>
+      <span className="pz-age-kicker"><LockKeyhole size={13}/> PLEZIAH · AFTER DARK</span>
+      <h1 id="pz-age-title">A world for adults.</h1>
+      <p className="pz-age-lead">Pleziah contains adult-oriented creator media, conversations and lifestyle products.</p>
+      <label className="pz-age-check">
+        <input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)} />
+        <span>I confirm that I am at least 18 years old and agree to enter this adults-only experience.</span>
+      </label>
+      <button type="submit" disabled={!checked}><ShieldCheck size={17}/> Confirm and enter</button>
+      <button type="button" className="pz-age-exit" onClick={()=>setLeaving(true)}>I am under 18</button>
+      {leaving&&<p className="pz-age-exit-note">Access is restricted. Please close this page.</p>}
+      <small>Age confirmation is an additional access prompt, not identity or legal age verification. Access may also be restricted by location and applicable law.</small>
+    </form>
   </div>;
 }

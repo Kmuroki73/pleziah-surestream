@@ -1,140 +1,31 @@
-import { useEffect, useState } from 'react';
-import { ExternalLink, Star, ShoppingBag, Store } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import './PleziahSections.css';
-
-type Product = {
-  id: string;
-  title: string;
-  description: string;
-  price: number | null;
-  currency: string;
-  image_url: string | null;
-  video_url: string | null;
-  affiliate_url: string;
-  merchant: string;
-  rating: number | null;
-  review_count: number | null;
-};
-
-const partners = [
-  {
-    name: 'Check.Toys',
-    domain: 'check.toys',
-    description: 'Discover adult wellness products, accessories and intimate lifestyle essentials.',
-    initials: 'CT',
-  },
-  {
-    name: 'LoveSexShop.de',
-    domain: 'lovesexshop.de',
-    description: 'Explore a curated range of pleasure, wellness and couples’ products.',
-    initials: 'LS',
-  },
-];
-
-const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';
-
-export default function ToysPage() {
-  const [items, setItems] = useState<Product[]>([]);
-  const [country, setCountry] = useState('ZA');
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    if (!supabase) return;
-    supabase
-      .from('pleziah_affiliate_products')
-      .select('*')
-      .eq('is_active', true)
-      .contains('countries', [country])
-      .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setMessage('Product catalogue is being prepared.');
-        else setItems((data || []) as Product[]);
-      });
-  }, [country]);
-
-  return (
-    <main className="pz-section-page pz-toys-page">
-      <header className="pz-section-hero">
-        <span className="pz-kicker">PLEZIAH SHOP · ADULT WELLNESS</span>
-        <h1>Explore the collection.</h1>
-        <p>Discover trusted partner stores and explore products selected for your lifestyle.</p>
-        <label className="pz-country-select">
-          Market
-          <select value={country} onChange={e => setCountry(e.target.value)}>
-            <option value="ZA">South Africa</option>
-            <option value="GH">Ghana</option>
-            <option value="KE">Kenya</option>
-            <option value="INT">International</option>
-          </select>
-        </label>
-      </header>
-
-      <section className="pz-partners-section">
-        <div className="pz-section-heading">
-          <span className="pz-kicker">OUR PARTNER STORES</span>
-          <h2>Shop with our partners</h2>
-          <p>Browse the Check.Toys collection through our tracked partner link, with individual product videos and picks appearing as their merchant feed becomes available.</p>
-        </div>
-        <div className="pz-product-grid pz-toys-grid">
-          {partners.map(partner => (
-            <article className="pz-product-card pz-partner-feature" key={partner.domain}>
-              <div className="pz-product-placeholder pz-partner-mark">
-                <Store size={28} />
-                <span>{partner.initials}</span>
-              </div>
-              <div className="pz-product-copy">
-                <span className="pz-kicker">TRADETRACKER PARTNER</span>
-                <h3>{partner.name}</h3>
-                <small>{partner.domain}</small>
-                <p>{partner.description}</p>
-                {partner.domain === 'check.toys' ? <a className="pz-action-primary" href={CHECK_TOYS_URL} target="_blank" rel="sponsored nofollow noopener">Explore Check.Toys <ExternalLink size={15}/></a> : <span className="pz-partner-status">Partner link coming soon</span>}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {message && <p className="pz-inline-error">{message}</p>}
-
-      <section className="pz-catalogue-section">
-        <div className="pz-section-heading">
-          <span className="pz-kicker">VIDEO & PRODUCT PICKS</span>
-          <h2>Featured discoveries</h2>
-        </div>
-        <div className="pz-product-grid pz-toys-grid">
-          {items.map(p => (
-            <article className="pz-product-card pz-toy-card" key={p.id}>
-              {p.video_url ? (
-                <video src={p.video_url} controls playsInline preload="metadata" />
-              ) : p.image_url ? (
-                <img src={p.image_url} alt={p.title} />
-              ) : (
-                <div className="pz-product-placeholder"><ShoppingBag size={30} /></div>
-              )}
-              <div className="pz-product-copy">
-                <small>{p.merchant}</small>
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                {p.rating != null && (
-                  <span className="pz-rating">
-                    <Star size={14} fill="currentColor" /> {p.rating.toFixed(1)} · {p.review_count || 0} reviews
-                  </span>
-                )}
-                {p.price != null && <b>{p.currency} {p.price.toFixed(2)}</b>}
-                <a className="pz-action-primary" href={p.affiliate_url} target="_blank" rel="sponsored nofollow noopener">
-                  Buy from merchant <ExternalLink size={15} />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        {!items.length && !message && (
-          <p className="pz-inline-error">Our product videos and individual product picks are being prepared.</p>
-        )}
-      </section>
-      <img className="pz-affiliate-tracker" src="https://ti.tradetracker.net/?c=23432&m=1764053&a=512363&r=&t=html" alt="" width="1" height="1"/>
-      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
-    </main>
-  );
+import {useEffect,useState,type FormEvent} from 'react';
+import {Bookmark,ExternalLink,Heart,MessageCircle,ShoppingBag,Star} from 'lucide-react';
+import {Link} from 'react-router-dom';
+import {supabase} from '../lib/supabase';
+import './ToysPage.css';
+type Product={id:string;title:string;description:string;price:number|null;currency:string;image_url:string|null;video_url:string|null;affiliate_url:string;merchant:string;rating:number|null;review_count:number|null};
+type Media={key:string;title:string;caption:string;mediaType:'video'|'image';url:string};
+type Review={id:string;media_key:string;rating:number;body:string;created_at:string};
+const CHECK_TOYS_URL='https://check.toys/erotik/?tt=23432_1764053_512363_&r=';
+export default function ToysPage(){
+ const [items,setItems]=useState<Product[]>([]),[media,setMedia]=useState<Media[]>([]),[country,setCountry]=useState('KE');
+ const [likes,setLikes]=useState<string[]>([]),[saved,setSaved]=useState<string[]>([]),[reviewRows,setReviewRows]=useState<Record<string,Review[]>>({});
+ const [reviewKey,setReviewKey]=useState(''),[reviewText,setReviewText]=useState(''),[rating,setRating]=useState(5),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[session,setSession]=useState<any>(null);
+ useEffect(()=>{try{setLikes(JSON.parse(localStorage.getItem('pleziah-toy-likes')||'[]'));setSaved(JSON.parse(localStorage.getItem('pleziah-toy-saved')||'[]'))}catch{};supabase?.auth.getSession().then(({data})=>setSession(data.session));const auth=supabase?.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>auth?.data.subscription.unsubscribe()},[]);
+ useEffect(()=>{let alive=true;
+  if(supabase)supabase.from('pleziah_affiliate_products').select('*').eq('is_active',true).contains('countries',[country]).order('created_at',{ascending:false}).then(({data})=>{if(alive)setItems((data||[]) as Product[])});
+  fetch('/api/toy-media',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Toy media is unavailable in this market.');if(!alive)return;const rows=(d.media||[]) as Media[];setMedia(rows);if(supabase&&rows.length){const {data}=await supabase.from('pleziah_toy_reviews').select('id,media_key,rating,body,created_at').in('media_key',rows.map(x=>x.key)).eq('status','published').order('created_at',{ascending:false});if(alive){const grouped:Record<string,Review[]>={};for(const review of (data||[]) as Review[])(grouped[review.media_key]??=[]).push(review);setReviewRows(grouped)}}}).catch(()=>{if(alive)setMedia([])});
+  return()=>{alive=false}},[country]);
+ const toggle=(key:string,kind:'like'|'save')=>{const current=kind==='like'?likes:saved,next=current.includes(key)?current.filter(x=>x!==key):[...current,key];if(kind==='like'){setLikes(next);try{localStorage.setItem('pleziah-toy-likes',JSON.stringify(next))}catch{}}else{setSaved(next);try{localStorage.setItem('pleziah-toy-saved',JSON.stringify(next))}catch{}}};
+ const submitReview=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!session){setNotice('Sign in to leave a review.');return}if(reviewText.trim().length<5)return;setBusy(true);setNotice('');try{const {error}=await supabase.from('pleziah_toy_reviews').upsert({media_key:reviewKey,user_id:session.user.id,rating,body:reviewText.trim().slice(0,1000),status:'pending'},{onConflict:'media_key,user_id'});if(error)throw error;setReviewText('');setNotice('Review submitted for moderation.')}catch(e){setNotice(e instanceof Error?e.message:'Could not submit review.')}finally{setBusy(false)}};
+ const linkFor=(p:Product)=>p.affiliate_url&&/check\.toys/i.test(p.affiliate_url)?p.affiliate_url:CHECK_TOYS_URL;
+ return <main className="pz-toys-page"><header className="pz-toys-hero"><span>PLEZIAH · THE INTIMATE EDIT</span><h1>Discover what <em>moves you.</em></h1><p>Creator favourites, adult-wellness essentials and product demonstrations. Every pick opens our Check.Toys partner store.</p><div className="pz-toys-hero-actions"><a href={CHECK_TOYS_URL} target="_blank" rel="sponsored nofollow noopener">Explore Check.Toys <ExternalLink size={15}/></a><label>Market<select value={country} onChange={e=>setCountry(e.target.value)}><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="GH">Ghana</option><option value="NG">Nigeria</option><option value="INT">International</option></select></label></div></header>
+ <section className="pz-toys-section-head"><div><span>THE CREATOR COLLECTION</span><h2>See the details. Find your favourite.</h2><p>Full-frame images and videos from the private Pleziah catalogue.</p></div><b>{media.length} media picks</b></section>
+ {media.length?<div className="pz-toy-feed">{media.map((m,i)=>{const list=reviewRows[m.key]||[],avg=list.length?list.reduce((a,b)=>a+b.rating,0)/list.length:0;return <article className="pz-toy-feature" key={m.key}><div className="pz-toy-media">{m.mediaType==='video'?<video src={m.url} controls autoPlay muted loop playsInline preload="metadata"/>:<img src={m.url} alt={m.title||'Adult wellness creator media'}/>}<span className="pz-toy-media-label">CREATOR PICK · {m.mediaType.toUpperCase()}</span></div><aside className="pz-toy-action-rail"><button onClick={()=>toggle(m.key,'like')} aria-label="Like"><Heart fill={likes.includes(m.key)?'currentColor':'none'}/><b>{likes.includes(m.key)?'Liked':'Like'}</b></button><button onClick={()=>{setReviewKey(m.key);setNotice('')}} aria-label="Reviews"><MessageCircle/><b>Reviews {list.length||''}</b></button><button onClick={()=>toggle(m.key,'save')} aria-label="Save for later"><Bookmark fill={saved.includes(m.key)?'currentColor':'none'}/><b>{saved.includes(m.key)?'Saved':'Save'}</b></button></aside><div className="pz-toy-copy"><small>PLEZIAH CREATOR EDIT · {String(i+1).padStart(2,'0')}</small><h3>{m.title||'A creator favourite'}</h3>{m.caption&&<p>{m.caption}</p>}{list.length>0&&<span className="pz-toy-rating"><Star size={13} fill="currentColor"/> {avg.toFixed(1)} · {list.length} reviews</span>}<a href={CHECK_TOYS_URL} target="_blank" rel="sponsored nofollow noopener">Discover this toy at Check.Toys <ShoppingBag size={16}/></a>
+ {reviewKey===m.key&&<section className="pz-toy-reviews"><b>Community reviews</b>{list.length?list.map(x=><article key={x.id}><span>{'★'.repeat(x.rating)}{'☆'.repeat(5-x.rating)}</span><p>{x.body}</p></article>):<p>No published reviews yet. Share an honest, helpful review.</p>}<form onSubmit={submitReview}><label>Rating<select value={rating} onChange={e=>setRating(Number(e.target.value))}><option value={5}>5 · Excellent</option><option value={4}>4 · Good</option><option value={3}>3 · Average</option><option value={2}>2 · Below expectations</option><option value={1}>1 · Poor</option></select></label><textarea rows={3} maxLength={1000} value={reviewText} onChange={e=>setReviewText(e.target.value)} placeholder="Share your experience…"/><button disabled={busy||reviewText.trim().length<5}>{busy?'Submitting…':'Submit review'}</button></form>{notice&&<p>{notice} {!session&&<Link to="/profile">Sign in</Link>}</p>}</section>}
+ </div></article>})}</div>:<section className="pz-toy-empty"><ShoppingBag size={28}/><h3>The creator edit is being prepared.</h3><p>Private product media will appear once market and age-assurance checks are enabled.</p><a href={CHECK_TOYS_URL} target="_blank" rel="sponsored nofollow noopener">Browse Check.Toys <ExternalLink size={15}/></a></section>}
+ <section className="pz-toys-section-head"><div><span>SHOP THE PARTNER CATALOGUE</span><h2>Make it yours.</h2><p>Product details and merchant checkout are provided by Check.Toys.</p></div></section>
+ {items.length>0&&<div className="pz-toy-product-grid">{items.map(p=><article className="pz-toy-product" key={p.id}>{p.video_url?<video src={p.video_url} controls playsInline preload="metadata"/>:p.image_url?<img src={p.image_url} alt={p.title}/>:<div className="pz-toy-product-placeholder"><ShoppingBag/></div>}<div><small>CHECK.TOYS PARTNER PICK</small><h3>{p.title}</h3><p>{p.description}</p>{p.rating!=null&&<span className="pz-toy-rating"><Star size={13} fill="currentColor"/> {p.rating.toFixed(1)} · {p.review_count||0} reviews</span>}{p.price!=null&&<b>{p.currency} {p.price.toFixed(2)}</b>}<a href={linkFor(p)} target="_blank" rel="sponsored nofollow noopener">Purchase this toy <ExternalLink size={14}/></a></div></article>)}</div>}
+ <p className="pz-toy-disclosure">Pleziah may earn a commission from qualifying purchases. Product pricing, stock, delivery and returns are confirmed by Check.Toys at checkout.</p>
+ </main>;
 }

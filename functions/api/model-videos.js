@@ -93,6 +93,8 @@ export async function onRequestGet({ request, env }) {
     const shortObjects = await listR2VideoObjects(env.PLEZIAH_R2, prefix);
     for (const object of shortObjects) {
       if (!isVideoKey(object.key, prefix) || videoLane(object.key, prefix) !== "shorts") continue;
+      if (object.customMetadata?.moderation && object.customMetadata.moderation !== "approved") continue;
+      if (object.customMetadata?.rightsConfirmed === "false") continue;
       const custom = object.customMetadata || {};
       videos.push({
         id: "r2-short:" + object.key,

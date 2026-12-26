@@ -1,3 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /profile
+Disallow: /wallet
+Disallow: /conversations
+Disallow: /chat/
+Disallow: /central-admin/
+Disallow: /dash/
 Sitemap: https://pleziah.top/sitemap.xml
