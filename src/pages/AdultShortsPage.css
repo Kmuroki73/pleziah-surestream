@@ -31,3 +31,62 @@
 @media(max-height:700px){.ae-player-wrap{max-height:52svh}.ae-video-card{padding-top:5px;padding-bottom:5px}}
 
 .ae-video-card{position:relative}
+
+/* Restore Pleziah's immersive full-width video-first layout. */
+.ae-page{width:100%;max-width:none;margin:0;padding:0 0 28px;overflow-x:clip}
+.ae-site-header,.ae-topline,.ae-mobile-categories,.ae-feed-head,.ae-tags,.ae-preferences{width:100%;max-width:none;padding-inline:clamp(12px,2.2vw,32px)}
+.ae-site-header{margin-inline:auto}
+.ae-layout,.ae-main-column{width:100%;max-width:none;margin:0;display:block}
+.ae-left-nav,.ae-right-rail,.ae-trending-hero{display:none}
+.ae-feed-head{margin:12px auto 8px}
+.ae-tags,.ae-preferences{margin-inline:auto}
+.ae-feed{width:100%;max-width:none;height:100svh;margin:0;gap:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+.ae-feed>.ae-video-card{width:100%;max-width:none;min-height:100svh;padding:0 0 16px;margin:0;display:flex;flex-direction:column;justify-content:flex-start;gap:0;border:0;border-bottom:1px solid #ffffff20;border-radius:0;background:#08070b;scroll-snap-align:start;scroll-snap-stop:always}
+.ae-player-wrap{position:relative;width:100%;height:min(76svh,980px);max-height:none;min-height:420px;aspect-ratio:auto;margin:0;overflow:hidden;border-radius:0;background:#030205}
+.ae-player-wrap iframe,.ae-player-wrap video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;border:0;object-fit:cover;object-position:center;background:#030205}
+.ae-player-wrap.is-landscape{height:min(66svh,820px);aspect-ratio:16/9}
+.ae-player-wrap.is-landscape video{object-fit:contain}
+.ae-player-fallback{position:absolute;inset:0;width:100%;height:100%}
+.ae-player-save{position:absolute;z-index:5;left:clamp(12px,2vw,24px);top:14px;width:39px;height:39px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;background:#0504088c;color:#fff;backdrop-filter:blur(10px)}
+.ae-video-meta{width:100%;max-width:none;margin:0;padding:12px clamp(14px,3vw,34px) 8px}
+.ae-video-title{display:block;margin:0 0 5px;color:#fff;font-size:11px;font-weight:850;letter-spacing:.01em}
+.ae-video-meta>p{margin:0 0 7px;color:#cfc7d1;font-size:10px;line-height:1.5}
+.ae-video-meta .ae-tag-list{gap:5px}
+.ae-video-meta .ae-tag-list button{padding:4px 8px;font-size:8px}
+.ae-video-meta .ae-actions{margin-top:8px;gap:6px}
+.ae-video-meta .ae-actions button,.ae-video-meta .ae-actions a{padding:6px 9px;font-size:8px}
+.ae-video-meta .ae-ad-note{margin-top:6px;font-size:8px}
+.ae-feed>.ae-video-card .plz-chat-panel{width:100%;max-width:none;margin:0;padding:10px clamp(14px,3vw,34px) 12px;border-top:1px solid #ffffff16;background:#100e14}
+.ae-feed>.ae-video-card .plz-chat-head{align-items:center}
+.ae-feed>.ae-video-card .plz-chat-head label{max-width:230px}
+.ae-feed>.ae-video-card .plz-chat-launch{margin-top:8px}
+.ae-feed>.ae-video-card .plz-chat-expanded{margin-top:10px}
+.ae-feed>.ae-live-card .ae-video-meta{padding-block:10px 16px}
+.ae-feed>.ae-xxxshort-card{padding-bottom:18px}
+.ae-xxxshort-card .ae-video-meta{padding-top:8px}
+.ae-xxxshort-card .ae-video-title{font-size:9px;font-weight:800;letter-spacing:.05em;color:#f2d8e5}
+.ae-xxxshort-card .ae-video-meta>p{font-size:9px;color:#bfb4c2}
+.ae-xxxshort-card .ae-video-meta .ae-actions{display:none}
+.ae-xxxshort-card .ae-ad-note{display:none}
+.ae-feed>.ae-live-insert{min-height:100svh;width:100%;scroll-snap-align:start;border-radius:0}
+@media(max-width:720px){
+ .ae-page{padding:0}
+ .ae-site-header{height:54px;min-height:54px;padding-inline:12px;margin:0}
+ .ae-site-header nav{gap:10px}
+ .ae-site-header nav a{font-size:8px}
+ .ae-mobile-categories{width:100%;margin:0;padding:8px 12px 10px;top:54px}
+ .ae-topline{padding:10px 12px;margin:0;gap:8px}
+ .ae-topline h1{font-size:20px}
+ .ae-feed-head{padding-inline:12px}
+ .ae-tags,.ae-preferences{padding-inline:12px}
+ .ae-feed{height:100svh}
+ .ae-feed>.ae-video-card{min-height:100svh}
+ .ae-player-wrap{height:min(74svh,760px);min-height:360px}
+ .ae-player-wrap.is-landscape{height:min(58svh,480px)}
+ .ae-video-meta{padding:8px 12px 6px}
+ .ae-feed>.ae-video-card .plz-chat-panel{padding:9px 12px 12px}
+ .ae-feed>.ae-video-card .plz-chat-head{align-items:flex-start}
+ .ae-feed>.ae-video-card .plz-chat-head label{max-width:none;width:100%}
+ .ae-feed>.ae-live-insert{min-height:100svh}
+}
+@media(max-height:700px){.ae-player-wrap{height:68svh;min-height:300px}.ae-video-card{padding-bottom:10px}}

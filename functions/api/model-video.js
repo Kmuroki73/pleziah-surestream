@@ -82,7 +82,10 @@ export async function onRequest({ request, env }) {
   if (!isVideoKey(key, prefix)) return json({ ok: false, error: "Invalid media key." }, 400);
 
   try {
-    if (!isAdminPreview && !(await findPublishedVideo(env, key))) {
+    // The shorts/ prefix is the owner's curated public Shorts catalogue.
+    // Model videos still require an explicit published mapping to a verified model.
+    const isCuratedShort = key.startsWith(prefix + "shorts/");
+    if (!isAdminPreview && !isCuratedShort && !(await findPublishedVideo(env, key))) {
       return new Response("Media not found", { status: 404 });
     }
 

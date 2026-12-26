@@ -94,46 +94,68 @@ export default function AdultShortsPage(){
   }catch{setPreferences([]);setSaved([]);setAgeOK(false)}
   fetch('/api/pleziah-market').then(r=>r.json()).then(d=>setMarketReady(d.enabled===true)).catch(()=>setMarketReady(false));
  },[]);
+ const mapR2Videos=(items:any[],lane?:string,searchTerm=query):FeedVideo[] => (Array.isArray(items)?items:[])
+  .filter((video:any)=>!lane||video.lane===lane)
+  .map((video:any)=>({
+   id:video.id||'r2-'+String(video.storageKey||''),
+   title:video.title||String(video.storageKey||'').split('/').pop()||'Pleziah Short',
+   description:video.caption||'A featured Pleziah short.',
+   modelId:video.modelId||undefined,modelName:video.modelName||undefined,
+   fileUrl:video.playbackUrl,fileName:String(video.storageKey||'').split('/').pop()||'Pleziah video',
+   storageKey:video.storageKey,lane:video.lane,feedDate:video.uploadedAt,
+   published_at:video.uploadedAt,_source:'r2' as const
+  }))
+  .filter((video:FeedVideo)=>!searchTerm.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(searchTerm.trim().toLowerCase()));
  const load=async(term=query,tag=activeTag,feed=mode,nextPage=1,append=false)=>{
   setLoading(true);setError('');
+  const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
   try{
+   if(feed==='xxxshorts'){
+    let r2Shorts:FeedVideo[]=[];
+    try{
+     const response=await fetch('/api/model-videos',{cache:'no-store'});
+     const data=await response.json();
+     if(response.ok&&data.ok)r2Shorts=mapR2Videos(data.videos,'shorts',term);
+     else if(!response.ok&&response.status!==503)throw new Error(data.error||'R2 Shorts unavailable');
+    }catch(e){console.warn('R2 Shorts could not be loaded; retaining the original Shorts library.',e);}
+    const combined=shuffleWithinUploadBatch([...r2Shorts,...localResults]);
+    setVideos(combined);setPage(1);
+    if(!combined.length)setError('No Shorts are available in this catalogue yet.');
+    return;
+   }
+
    const params=new URLSearchParams({page:String(nextPage),sort:feed==='popular'?'popular':'newest'});
    if(term.trim())params.set('query',term.trim());
    if(tag)params.set('tags',tag);
    if(feed==='fetish'&&!tag)params.set('query','fetish');
    params.set('max_duration','600');
-   if(feed==='xxxshorts'){
-    const r=await fetch('/api/model-videos',{cache:'no-store'});
-    const d=await r.json();
-    if(!r.ok||!d.ok)throw new Error(d.error||'R2 video catalogue unavailable');
-    const results:FeedVideo[]=(Array.isArray(d.videos)?d.videos:[])
-     .map((video:any)=>({
-      id:video.id,title:video.title,description:video.caption||'A featured Pleziah model short.',
-      modelId:video.modelId,modelName:video.modelName,fileUrl:video.playbackUrl,
-      fileName:String(video.storageKey||'').split('/').pop()||'Pleziah video',
-      storageKey:video.storageKey,lane:video.lane,feedDate:video.uploadedAt,
-      published_at:video.uploadedAt,_source:'r2' as const
-     }))
-     .filter((video:FeedVideo)=>!term.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
-    setVideos(results);setPage(1);return;
-   }
+
    const r=await fetch('/api/adult-videos?'+params.toString());
    const d=await r.json();
    if(!r.ok)throw new Error(d.error||'Video catalogue unavailable');
-   const results:FeedVideo[]=(Array.isArray(d.results)?d.results:Array.isArray(d.videos)?d.videos:[])
+   const adultResults:FeedVideo[]=(Array.isArray(d.results)?d.results:Array.isArray(d.videos)?d.videos:[])
     .map((video:ApiVideo)=>({...video,_source:'adultembed' as const,feedDate:video.published_at}));
-   const localResults = GITHUB_SHORTS
-    .filter(item=>!term.trim()||item.fileName.toLowerCase().includes(term.trim().toLowerCase()))
-    .map(item=>({...githubFeed.find(v=>v.fileName===item.fileName)!}));
-   setVideos(old=>shuffleWithinUploadBatch(append?[...old,...results]:[...results,...localResults]));
+
+   let modelResults:FeedVideo[]=[];
+   try{
+    const modelResponse=await fetch('/api/model-videos',{cache:'no-store'});
+    const modelData=await modelResponse.json();
+    if(modelResponse.ok&&modelData.ok)modelResults=mapR2Videos(modelData.videos,'models',term);
+   }catch(e){console.warn('Published R2 model clips are not available yet.',e);}
+
+   const combined=[...adultResults,...modelResults,...localResults];
+   setVideos(old=>shuffleWithinUploadBatch(append?[...old,...adultResults]:combined));
    setPage(nextPage);
   }catch(e){
    setError(e instanceof Error?e.message:'Could not load video catalogue');
-   if(!append&&feed!=='xxxshorts'){
-    const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
-    setVideos(shuffleWithinUploadBatch(localResults));
-   }else if(!append&&feed==='xxxshorts'){
-    setVideos([]);
+   if(!append){
+    let modelResults:FeedVideo[]=[];
+    try{
+     const response=await fetch('/api/model-videos',{cache:'no-store'});
+     const data=await response.json();
+     if(response.ok&&data.ok)modelResults=mapR2Videos(data.videos,'models',term);
+    }catch{/* The original GitHub catalogue remains the local fallback. */}
+    setVideos(shuffleWithinUploadBatch([...modelResults,...localResults]));
    }
   }
   finally{setLoading(false)}
@@ -160,20 +182,35 @@ export default function AdultShortsPage(){
   else void navigator.clipboard?.writeText(location.href);
  };
  const activeLabel=sections.find(s=>'mode'in s&&s.mode===mode)?.label||'For You';
- const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}><div className="ae-video-heading"><div><span className="ae-kicker"><Radio size={12}/> LIVE NOW · VERIFIED HOST</span><h2>{s.title||s.host_name}</h2></div></div><div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}</div><ModelVideoEngagement videoKey={'live-'+s.id}/><div className="ae-video-meta"><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div></article>;
+ const renderLive=(s:LiveSession)=> <article className="ae-video-card ae-live-card" key={'live-'+s.id}>
+  <div className="ae-player-wrap">{s.preview_url?<iframe src={s.preview_url} title={s.title||s.host_name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback"><Radio size={28}/><span>{s.host_name} is live in Pleziah</span></div>}<ModelVideoEngagement videoKey={'live-'+s.id}/></div>
+  <div className="ae-video-meta"><small className="ae-video-title">{s.title||s.host_name}</small><p>Live with {s.host_name}</p><div className="ae-actions"><Link to="/adult"><Radio size={14}/> Enter live room</Link><Link to="/models"><Sparkles size={14}/> Creator profile</Link></div></div>
+ </article>;
  const renderVideo=(v:FeedVideo,index:number)=>{
-  const id=String(v.id??index),player=playerOf(v);
-  return <article className="ae-video-card" key={id}>
-   <div className="ae-video-heading"><div><span className="ae-kicker">{v.modelName?'FEATURED MODEL · '+v.modelName.toUpperCase():v._source==='r2'?'PLEZIAH XXXSHORTS':'PLEZIAH SHORTS'}</span><h2>{titleOf(v)}</h2></div><button className="ae-icon-button" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button></div>
+  const id=String(v.id??index),player=playerOf(v),isXxx=mode==='xxxshorts';
+  const legacyModelIds=['fay','jane','kate','kelly','mariah','marya','maya','mercie','nicki','phylis','precious','regina','sharon'];
+  const legacyModelId=legacyModelIds[index%legacyModelIds.length];
+  const chat=v._source==='r2'
+    ? (v.lane==='models'&&v.modelId?<PleziahChatPanel videoId={id} initialModelId={v.modelId} lockModel/>:null)
+    : <PleziahChatPanel videoId={id} initialModelId={legacyModelId}/>;
+  return <article className={`ae-video-card ${isXxx?'ae-xxxshort-card':''}`} key={id}>
    <div className={`ae-player-wrap ${landscape?'is-landscape':''}`}>
-    {(v._source==='github'||v._source==='r2')&&v.fileUrl?<video src={v.fileUrl} controls playsInline preload="metadata"/>:player?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
+    {(v._source==='github'||v._source==='r2')&&v.fileUrl
+      ?<video src={v.fileUrl} controls autoPlay muted loop playsInline preload="metadata"/>
+      :player
+       ?<iframe src={player} title={titleOf(v)} loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
+       :<div className="ae-player-fallback">{v.thumbnail||v.thumbnail_url?<img src={v.thumbnail||v.thumbnail_url} alt=""/>:<ShieldCheck/>}<span>Player link unavailable</span></div>}
+    <ModelVideoEngagement videoKey={id} onLike={()=>setLikeTotals(old=>({...old,[id]:(old[id]||0)+1}))}/>
+    <button className="ae-player-save" onClick={()=>saveVideo(id,tagsOf(v))} aria-label={saved.includes(id)?'Remove saved video':'Save video'}><Bookmark size={17} fill={saved.includes(id)?'currentColor':'none'}/></button>
    </div>
-   <ModelVideoEngagement videoKey={id} onLike={()=>setLikeTotals(old=>({...old,[id]:(old[id]||0)+1}))}/>
-   <div className="ae-video-meta"><p>{v.description||'Watch on Pleziah.'}</p><div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);togglePreference(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
+   <div className="ae-video-meta">
+    <small className="ae-video-title">{titleOf(v)}</small>
+    <p>{v.description||'Watch on Pleziah.'}</p>
+    <div className="ae-tag-list">{tagsOf(v).slice(0,5).map(t=><button key={t} onClick={()=>{setActiveTag(t);togglePreference(t);void load(query,t,mode,1,false)}}>#{t.replace(/-/g,' ')}</button>)}</div>
     <div className="ae-actions">{player&&<a href={player} target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open player</a>}<button onClick={()=>share(titleOf(v))}><Share2 size={14}/> Share</button><button onClick={()=>saveVideo(id)}><Bookmark size={14}/> {saved.includes(id)?'Saved':'Save'}</button></div>
-    {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:v._source==='r2'?<small className="ae-ad-note">Pleziah original · securely streamed from Cloudflare R2.</small>:<small className="ae-ad-note">Original Pleziah video · served from the legacy GitHub media library.</small>}
+    {v._source==='adultembed'?<small className="ae-ad-note">Partner player · AdultEmbed ads appear inside the player. Pleziah does not cover or interrupt them.</small>:v._source==='r2'?<small className="ae-ad-note">Pleziah original · securely streamed from Cloudflare R2.</small>:<small className="ae-ad-note">Original Pleziah video · served from the existing GitHub media library.</small>}
    </div>
-   {v._source==='r2'&&v.modelId&&<PleziahChatPanel videoId={id} initialModelId={v.modelId} lockModel/>}
+   {chat}
   </article>;
  };
  return <main className="ae-page">

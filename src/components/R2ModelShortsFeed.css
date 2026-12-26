@@ -1,0 +1,22 @@
+.r2-model-feed{width:100%;max-width:none;margin:0;padding:10px 0 28px;color:#f8f2f8}
+.r2-model-feed-head{display:flex;align-items:end;justify-content:space-between;gap:16px;width:100%;padding:8px clamp(12px,2.2vw,32px) 14px}
+.r2-model-feed-head small{font-size:8px;font-weight:900;letter-spacing:.16em;color:#e6a4c4}
+.r2-model-feed-head h2{margin:5px 0;font-size:clamp(22px,3vw,34px);letter-spacing:-.04em}
+.r2-model-feed-head p{margin:0;color:#a99dac;font-size:10px}
+.r2-model-feed-head>span{font-size:10px;color:#aa9ba9}
+.r2-model-list{display:grid;gap:0;width:100%}
+.r2-model-card{width:100%;min-width:0;overflow:hidden;border:0;border-bottom:1px solid #ffffff20;background:#09080d}
+.r2-model-player{position:relative;width:100%;height:min(78svh,1000px);min-height:430px;overflow:hidden;background:#020204}
+.r2-model-player>video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;background:#020204}
+.r2-model-caption{display:grid;gap:5px;padding:10px clamp(14px,3vw,34px) 2px}
+.r2-model-caption small{font-size:8px;letter-spacing:.13em;color:#e5a4c4;font-weight:900}
+.r2-model-caption strong{font-size:12px;color:#fff}
+.r2-model-caption p{margin:0;color:#c4b9c6;font-size:10px;line-height:1.5}
+.r2-model-card .plz-chat-panel{width:100%;max-width:none;margin:0;padding:10px clamp(14px,3vw,34px) 14px;border-top:1px solid #ffffff15;background:#100e14}
+.r2-model-gate,.r2-model-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:28px;text-align:center;border:1px solid #362839;background:#121018;color:#c5b7c7}
+.r2-model-gate svg,.r2-model-state svg{color:#e6a4c4}
+.r2-model-gate b{font-size:14px;color:#fff}
+.r2-model-gate p{max-width:520px;margin:0;font-size:10px;line-height:1.6}
+.r2-model-gate a{display:inline-flex;margin-top:4px;padding:9px 14px;border:1px solid #8d456d;border-radius:9px;background:#2c1a2a;color:#f8d8e9;text-decoration:none;font-size:10px;font-weight:800}
+.r2-model-state{flex-direction:row;min-height:100px;font-size:11px}
+@media(max-width:720px){.r2-model-feed{padding-top:4px}.r2-model-feed-head{padding-inline:12px}.r2-model-player{height:min(73svh,760px);min-height:360px}.r2-model-caption{padding-inline:12px}.r2-model-card .plz-chat-panel{padding:9px 12px 12px}}
