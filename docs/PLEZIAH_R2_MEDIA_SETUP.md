@@ -51,3 +51,47 @@ A video is not published merely because it exists in R2. It must have an explici
 ## Chat & Earn behaviour
 
 Model videos carry their exact `model_id` to the chat panel; the model selector is locked for those clips. A successful eligible AI exchange continues to award `$0.25` to the signed-in member who sent the message. It is recorded as pending funding and does not become withdrawable until backed by cleared funds through the existing funding workflow.
+
+
+## Pleziah After Dark release: additional setup
+
+Apply the release migrations in order to the same Pleziah Supabase project:
+
+1. `202612260010_pleziah_phone_pin_auth.sql`
+2. `202612260011_pleziah_chat_subscription_and_payout_rules.sql`
+3. `202612260012_pleziah_toy_reviews.sql`
+
+The existing 21 December Chat & Earn schema and the 26 December R2 catalogue schema must already be applied. Verify the project URL matches the Pages `SUPABASE_URL` before applying any SQL.
+
+### Cloudflare Pages secrets and bindings
+
+Keep these as server-side secrets or environment variables, never `VITE_*` public variables:
+
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `PLEZIAH_PHONE_AUTH_PEPPER` — a unique random secret of at least 32 characters
+- `GROQ_API_KEY` and/or `GEMINI_API_KEY`
+- `PLEZIAH_CHAT_ENABLED` — keep `false` until the database and AI-provider configuration are checked
+- `PLEZIAH_PAYMENTS_APPROVED` and `PLEZIAH_PAYPAL_APPROVED` — keep `false` until PayPal gives written approval for Pleziah's exact adult digital content, subscription and live-interaction business model
+- `PAYPAL_ENV` (`sandbox` or `live`), `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_CHAT_PLAN_ID`, `PAYPAL_WEBHOOK_ID`
+- `PLEZIAH_R2_PREFIX` is optional; default is `pleziah/pleziah/`
+
+Create the PayPal billing plan in the PayPal dashboard only after the approval. It must be a recurring USD 4.99 plan. The API verifies the regular billing-cycle amount before allowing a subscription. Configure the webhook endpoint as `https://pleziah.top/api/chat/paypal-webhook` and subscribe to subscription activation/cancellation/suspension/expiry plus completed recurring sale events.
+
+### Adult distribution gate
+
+Keep `PLEZIAH_ADULT_DISTRIBUTION_ENABLED` disabled and do not add countries to `PLEZIAH_ADULT_MARKETS` until legal age-assurance, performer-rights/consent records, and location-specific distribution requirements have been checked. The site checkbox is a user declaration only, not a reliable age-verification service.
+
+### Live streaming
+
+The central plus button opens the live studio and previews camera/microphone locally. It does not broadcast. Actual public broadcasting requires a chosen streaming provider, server-side session creation, signed ingest/playback tokens, moderation, and the configured provider credentials. Do not set live provider variables merely to make the UI report “ready”.
+
+### Uploaded creator assets
+
+After deployment, sign into the administrator account and open `/central-admin/media-upload`. Upload the provided MP4s to Models or XXXShorts and images/videos to Toys. Files are transferred to the existing private R2 bucket, not committed to GitHub. The uploader accepts videos up to 80 MB and images up to 20 MB. R2 is kept private; public delivery remains subject to the adult distribution and market gates.
+
+### External services still requiring owner actions
+
+- PayPal's written policy approval and the live $4.99 billing plan/webhook.
+- Streaming-provider selection, account and ingest credentials.
+- Apply the SQL migrations to the correct Supabase project.
+- Confirm compliant age-assurance and legal/market approval before publishing adult media publicly.

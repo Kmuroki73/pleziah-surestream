@@ -47,7 +47,7 @@ export default function R2ModelShortsFeed({title='MODEL SHORTS'}:{title?:string}
   let active=true;
   const load=async()=>{
    let confirmed=false;
-   try{confirmed=localStorage.getItem('pleziah-18-confirmed-v2')==='yes'}catch{}
+   try{confirmed=localStorage.getItem('pleziah-age-consent-v3')==='yes'}catch{}
    if(!active)return;
    setAgeOK(confirmed);
    if(!confirmed){setLoading(false);return}
