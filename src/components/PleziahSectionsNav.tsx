@@ -3,7 +3,7 @@ import { Heart, Clapperboard, Plus, ShoppingBag, UserRound, MessageCircle } from
 import './PleziahSectionsNav.css';
 
 const links = [
-  {to:'/models',label:'Models',Icon:Heart},
+  {to:'/models',label:'Models & Chat',Icon:Heart},
   {to:'/adult/shorts',label:'XXXShorts',Icon:Clapperboard},
   {to:'/toys',label:'Toys',Icon:ShoppingBag},
   {to:'/profile',label:'Profile',Icon:UserRound},
