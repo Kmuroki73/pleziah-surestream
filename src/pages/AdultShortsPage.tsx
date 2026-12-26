@@ -114,7 +114,7 @@ export default function AdultShortsPage(){
       storageKey:video.storageKey,lane:video.lane,feedDate:video.uploadedAt,
       published_at:video.uploadedAt,_source:'r2' as const
      }))
-     .filter(video=>!term.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+     .filter((video:FeedVideo)=>!term.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
     setVideos(results);setPage(1);return;
    }
    const r=await fetch('/api/adult-videos?'+params.toString());
