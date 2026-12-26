@@ -1,6 +1,6 @@
-import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowLeft,CheckCircle2,Cloud,RefreshCw,Save,ShieldCheck,Video} from 'lucide-react';
+import {ArrowLeft,CheckCircle2,Cloud,RefreshCw,Save,ShieldCheck,Video,Play,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import './ModelMediaAdminPage.css';
 
@@ -17,6 +17,27 @@ export default function ModelMediaAdminPage(){
  const [session,setSession]=useState<any>(null),[authorized,setAuthorized]=useState(false),[busy,setBusy]=useState(true);
  const [models,setModels]=useState<Model[]>([]),[videos,setVideos]=useState<InventoryItem[]>([]);
  const [edits,setEdits]=useState<Record<string,Edit>>({}),[savingKey,setSavingKey]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [previewUrls,setPreviewUrls]=useState<Record<string,string>>({}),[previewingKey,setPreviewingKey]=useState('');
+ const previewUrlsRef=useRef<Record<string,string>>({});
+ useEffect(()=>()=>{Object.values(previewUrlsRef.current).forEach(url=>URL.revokeObjectURL(url));},[]);
+ const preview=async(item:InventoryItem)=>{
+  if(!session?.access_token)return;
+  setPreviewingKey(item.storageKey);setError('');
+  try{
+   const response=await fetch('/api/model-video?key='+encodeURIComponent(item.storageKey)+'&admin=1',{headers:{authorization:'Bearer '+session.access_token},cache:'no-store'});
+   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'Could not preview this R2 video.');}
+   const blob=await response.blob(),url=URL.createObjectURL(blob);
+   const previous=previewUrlsRef.current[item.storageKey];if(previous)URL.revokeObjectURL(previous);
+   previewUrlsRef.current={...previewUrlsRef.current,[item.storageKey]:url};
+   setPreviewUrls(old=>({...old,[item.storageKey]:url}));
+  }catch(e){setError(e instanceof Error?e.message:'Unable to preview this video.');}
+  finally{setPreviewingKey('')}
+ };
+ const closePreview=(key:string)=>{
+  const url=previewUrlsRef.current[key];if(url)URL.revokeObjectURL(url);
+  const next={...previewUrlsRef.current};delete next[key];previewUrlsRef.current=next;
+  setPreviewUrls(old=>{const copy={...old};delete copy[key];return copy;});
+ };
  const load=useCallback(async(activeSession:any)=>{
   if(!supabase||!activeSession?.access_token)return;
   setBusy(true);setError('');
@@ -96,12 +117,13 @@ export default function ModelMediaAdminPage(){
     <div className="pz-media-card-head"><span>{laneName(item.lane)}</span><b>{bytes(item.size)}</b></div>
     <div className="pz-media-file"><Video size={18}/><strong title={item.fileName}>{item.fileName}</strong></div>
     <small className="pz-media-key">{item.storageKey}</small>
+    {previewUrls[item.storageKey]?<div className="pz-media-preview"><video src={previewUrls[item.storageKey]} controls playsInline preload="metadata"/><button type="button" className="pz-media-preview-close" onClick={()=>closePreview(item.storageKey)}><X size={13}/> Close preview</button></div>:<button type="button" className="pz-media-preview-button" disabled={previewingKey===item.storageKey} onClick={()=>void preview(item)}><Play size={14}/>{previewingKey===item.storageKey?'Loading preview…':'Preview clip'}</button>}
     <label>Model<select value={edit.modelId} onChange={e=>updateEdit(item.storageKey,{modelId:e.target.value})}><option value="">Assign verified model…</option>{models.map(model=><option value={model.id} key={model.id}>{model.display_name}</option>)}</select></label>
     <label>Video title<input maxLength={160} value={edit.title} onChange={e=>updateEdit(item.storageKey,{title:e.target.value})}/></label>
     <label>Caption<textarea rows={2} maxLength={1000} value={edit.caption} onChange={e=>updateEdit(item.storageKey,{caption:e.target.value})}/></label>
     <div className="pz-media-card-foot"><span className={'pz-media-status '+item.status}>{item.status==='published'?'Published':item.status==='draft'?'Draft':'Not mapped'}</span><button disabled={!edit.modelId||!edit.title.trim()||savingKey===item.storageKey||models.length===0} onClick={()=>void save(item,'published')}><CheckCircle2 size={14}/>{savingKey===item.storageKey?'Saving…':item.status==='published'?'Update & publish':'Assign & publish'}</button></div>
    </article>
   })}</section>}
-  <footer>Signed in as {session?.user?.email||'Pleziah admin'} · Published clips are served from R2 only when the configured market is enabled.</footer>
+  <footer>Signed in as {session?.user?.email||'Pleziah admin'} · Preview downloads only the selected clip for review. Published playback stays in private R2 and remains market-gated.</footer>
  </main>
 }
