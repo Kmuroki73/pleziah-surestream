@@ -94,7 +94,7 @@ export default function AdultShortsPage(){
   }catch{setPreferences([]);setSaved([]);setAgeOK(false)}
   fetch('/api/pleziah-market').then(r=>r.json()).then(d=>setMarketReady(d.enabled===true)).catch(()=>setMarketReady(false));
  },[]);
- const mapR2Videos=(items:any[],lane?:string):FeedVideo[] => (Array.isArray(items)?items:[])
+ const mapR2Videos=(items:any[],lane?:string,searchTerm=query):FeedVideo[] => (Array.isArray(items)?items:[])
   .filter((video:any)=>!lane||video.lane===lane)
   .map((video:any)=>({
    id:video.id||'r2-'+String(video.storageKey||''),
@@ -105,7 +105,7 @@ export default function AdultShortsPage(){
    storageKey:video.storageKey,lane:video.lane,feedDate:video.uploadedAt,
    published_at:video.uploadedAt,_source:'r2' as const
   }))
-  .filter((video:FeedVideo)=>!term.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(term.trim().toLowerCase()));
+  .filter((video:FeedVideo)=>!searchTerm.trim()||[video.title,video.description,video.modelName,video.fileName].join(' ').toLowerCase().includes(searchTerm.trim().toLowerCase()));
  const load=async(term=query,tag=activeTag,feed=mode,nextPage=1,append=false)=>{
   setLoading(true);setError('');
   const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
@@ -115,7 +115,7 @@ export default function AdultShortsPage(){
     try{
      const response=await fetch('/api/model-videos',{cache:'no-store'});
      const data=await response.json();
-     if(response.ok&&data.ok)r2Shorts=mapR2Videos(data.videos,'shorts');
+     if(response.ok&&data.ok)r2Shorts=mapR2Videos(data.videos,'shorts',term);
      else if(!response.ok&&response.status!==503)throw new Error(data.error||'R2 Shorts unavailable');
     }catch(e){console.warn('R2 Shorts could not be loaded; retaining the original Shorts library.',e);}
     const combined=shuffleWithinUploadBatch([...r2Shorts,...localResults]);
@@ -140,7 +140,7 @@ export default function AdultShortsPage(){
    try{
     const modelResponse=await fetch('/api/model-videos',{cache:'no-store'});
     const modelData=await modelResponse.json();
-    if(modelResponse.ok&&modelData.ok)modelResults=mapR2Videos(modelData.videos,'models');
+    if(modelResponse.ok&&modelData.ok)modelResults=mapR2Videos(modelData.videos,'models',term);
    }catch(e){console.warn('Published R2 model clips are not available yet.',e);}
 
    const combined=[...adultResults,...modelResults,...localResults];
@@ -153,7 +153,7 @@ export default function AdultShortsPage(){
     try{
      const response=await fetch('/api/model-videos',{cache:'no-store'});
      const data=await response.json();
-     if(response.ok&&data.ok)modelResults=mapR2Videos(data.videos,'models');
+     if(response.ok&&data.ok)modelResults=mapR2Videos(data.videos,'models',term);
     }catch{/* The original GitHub catalogue remains the local fallback. */}
     setVideos(shuffleWithinUploadBatch([...modelResults,...localResults]));
    }
