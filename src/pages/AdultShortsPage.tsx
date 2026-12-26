@@ -76,7 +76,7 @@ export default function AdultShortsPage(){
  const [liveSessions,setLiveSessions]=useState<LiveSession[]>([]);
  const [query,setQuery]=useState(searchParams.get('q')||'');
  const [activeTag,setActiveTag]=useState('');
- const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
+ const [mode,setMode]=useState<FeedMode>(searchParams.get('feed')==='xxxshorts'?'xxxshorts':searchParams.get('feed')==='popular'?'popular':searchParams.get('feed')==='explore'?'explore':searchParams.get('feed')==='fetish'?'fetish':'for-you');
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState('');
  const [preferences,setPreferences]=useState<string[]>([]);
@@ -129,9 +129,11 @@ export default function AdultShortsPage(){
    setPage(nextPage);
   }catch(e){
    setError(e instanceof Error?e.message:'Could not load video catalogue');
-   if(!append){
+   if(!append&&feed!=='xxxshorts'){
     const localResults=githubFeed.filter(v=>!term.trim()||String(v.fileName||'').toLowerCase().includes(term.trim().toLowerCase()));
     setVideos(shuffleWithinUploadBatch(localResults));
+   }else if(!append&&feed==='xxxshorts'){
+    setVideos([]);
    }
   }
   finally{setLoading(false)}
