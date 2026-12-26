@@ -32,7 +32,7 @@ const partners = [
   },
 ];
 
-export default function ToysPage() {
+const CHECK_TOYS_URL = 'https://check.toys/erotik/?tt=23432_1764053_512363_&r=';\n\nexport default function ToysPage() {
   const [items, setItems] = useState<Product[]>([]);
   const [country, setCountry] = useState('ZA');
   const [message, setMessage] = useState('');
@@ -52,7 +52,7 @@ export default function ToysPage() {
   }, [country]);
 
   return (
-    <main className="pz-section-page">
+    <main className="pz-section-page pz-toys-page">
       <header className="pz-section-hero">
         <span className="pz-kicker">PLEZIAH SHOP · ADULT WELLNESS</span>
         <h1>Explore the collection.</h1>
@@ -74,7 +74,7 @@ export default function ToysPage() {
           <h2>Shop with our partners</h2>
           <p>Partner destinations are being connected. Shopping links will appear once tracking and campaign permissions are confirmed.</p>
         </div>
-        <div className="pz-product-grid">
+        <div className="pz-product-grid pz-toys-grid">
           {partners.map(partner => (
             <article className="pz-product-card pz-partner-feature" key={partner.domain}>
               <div className="pz-product-placeholder pz-partner-mark">
@@ -86,7 +86,7 @@ export default function ToysPage() {
                 <h3>{partner.name}</h3>
                 <small>{partner.domain}</small>
                 <p>{partner.description}</p>
-                <span className="pz-partner-status">Shopping links coming soon</span>
+                {partner.domain === 'check.toys' ? <a className="pz-action-primary" href={CHECK_TOYS_URL} target="_blank" rel="sponsored nofollow noopener">Explore Check.Toys <ExternalLink size={15}/></a> : <span className="pz-partner-status">Partner link coming soon</span>}
               </div>
             </article>
           ))}
@@ -102,7 +102,7 @@ export default function ToysPage() {
         </div>
         <div className="pz-product-grid">
           {items.map(p => (
-            <article className="pz-product-card" key={p.id}>
+            <article className="pz-product-card pz-toy-card" key={p.id}>
               {p.video_url ? (
                 <video src={p.video_url} controls playsInline preload="metadata" />
               ) : p.image_url ? (
@@ -131,7 +131,7 @@ export default function ToysPage() {
           <p className="pz-inline-error">Our product videos and individual product picks are being prepared.</p>
         )}
       </section>
-      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
+      <img className="pz-affiliate-tracker" src="https://ti.tradetracker.net/?c=23432&m=1764053&a=512363&r=&t=html" alt="" width="1" height="1"/>\n      <p className="pz-affiliate-disclosure">Pleziah may earn a commission from qualifying purchases made through approved partner links.</p>
     </main>
   );
 }
