@@ -1,3 +1,4 @@
+// Restored from the known-good 17 December 2026 release; keep repository-hosted MP4s as the fallback feed.
 // Source videos remain stored in the Pleziah GitHub repository.
 export type GitHubShort = { fileName: string; videoUrl: string; publishedAt: string };
 export const GITHUB_SHORTS: GitHubShort[] = [
