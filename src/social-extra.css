@@ -1,0 +1,8 @@
+.pz-match-privacy{display:grid;gap:10px;margin:18px 0;padding:13px;border:1px solid #4a3446;border-radius:12px;background:#170f18}
+.pz-match-privacy label{display:flex;align-items:flex-start;gap:9px;color:#bdaab8;font-size:9px;line-height:1.5}
+.pz-match-privacy input{margin:1px 0 0;accent-color:#c45a83}
+.pz-match-actions{display:flex;gap:7px;flex:none}
+.pz-match-actions button{display:grid;place-items:center;width:39px;height:39px;border:1px solid #75435e;border-radius:12px;background:#4b233b;color:#f3c2d5}
+.pz-match-actions button:hover{background:#713553}
+.pz-chat-row-copy small{max-width:220px}
+.pz-chat-unread{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#c45a83;color:#fff;font-size:9px}

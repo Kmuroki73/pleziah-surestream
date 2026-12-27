@@ -1,7 +1,27 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Clapperboard, Plus, ShoppingBag, UserRound, MessageCircle, MapPin, Users, CalendarHeart } from 'lucide-react';
+import { Heart, Clapperboard, Plus, ShoppingBag, UserRound, MessageCircle, Sparkles, Radio, Users } from 'lucide-react';
 import { useState } from 'react';
 import './PleziahSectionsNav.css';
-const links=[{to:'/models',label:'Live Models',Icon:Heart},{to:'/adult/shorts',label:'Shorts',Icon:Clapperboard},{to:'/toys',label:'Toys',Icon:ShoppingBag},{to:'/profile',label:'Profile',Icon:UserRound}];
-const choices=[{label:'Who Wanna F#ck Around You',detail:'Discover adults nearby',to:'/models?intent=nearby',Icon:MapPin},{label:'Hook Ups',detail:'Meet people looking to connect',to:'/models?intent=hookups',Icon:Users},{label:'Plan a Date',detail:'Make a plan and meet up',to:'/models?intent=date',Icon:CalendarHeart}];
-export default function PleziahSectionsNav(){const location=useLocation(),navigate=useNavigate();const [open,setOpen]=useState(false);if(location.pathname.startsWith('/central-admin')||location.pathname.startsWith('/dash'))return null;return <nav className="pz-main-nav" aria-label="Pleziah main navigation"><NavLink to="/models" className="pz-nav-brand"><span>P</span><b>PLEZIAH</b><small>AFTER DARK</small></NavLink><div className="pz-nav-links">{links.slice(0,2).map(({to,label,Icon})=><NavLink key={to} to={to} className={({isActive})=>isActive?'active':''}><Icon size={17}/><span>{label}</span></NavLink>)}</div><div className="pz-plus-wrap"><button className="pz-nav-live" onClick={()=>setOpen(v=>!v)} aria-label="Open connection options" aria-expanded={open}><Plus size={25}/></button>{open&&<div className="pz-plus-menu">{choices.map(({label,detail,to,Icon})=><button key={to} onClick={()=>{setOpen(false);navigate(to)}}><Icon size={18}/><span><b>{label}</b><small>{detail}</small></span></button>)}</div>}</div><div className="pz-nav-links pz-nav-right">{links.slice(2).map(({to,label,Icon})=><NavLink key={to} to={to} className={({isActive})=>isActive?'active':''}><Icon size={17}/><span>{label}</span></NavLink>)}<NavLink to="/conversations"><MessageCircle size={17}/><span>Chat</span></NavLink></div></nav>}
+const links=[
+ {to:'/',label:'Home',Icon:Heart},
+ {to:'/discover',label:'Discover',Icon:Sparkles},
+ {to:'/adult/shorts',label:'Shorts',Icon:Clapperboard},
+ {to:'/models',label:'Creators',Icon:UserRound},
+ {to:'/conversations',label:'Chats',Icon:MessageCircle}
+];
+const choices=[
+ {label:'Go Live',detail:'Set up a room for your community',to:'/live/create',Icon:Radio},
+ {label:'Find My Match',detail:'People who fit your vibe',to:'/discover',Icon:Heart},
+ {label:'Private Room',detail:'Invite someone you connected with',to:'/conversations',Icon:Users},
+ {label:'Explore Creators',detail:'Meet approved Pleziah creators',to:'/models',Icon:ShoppingBag}
+];
+export default function PleziahSectionsNav(){
+ const location=useLocation(),navigate=useNavigate();const [open,setOpen]=useState(false);
+ if(location.pathname.startsWith('/central-admin')||location.pathname.startsWith('/dash')||location.pathname==='/auth/callback')return null;
+ return <nav className="pz-main-nav" aria-label="Pleziah main navigation">
+  <NavLink to="/" className="pz-nav-brand"><span>P</span><b>PLEZIAH</b><small>AFTER DARK</small></NavLink>
+  <div className="pz-nav-links pz-nav-primary">{links.slice(0,3).map(({to,label,Icon})=><NavLink key={to} to={to} className={({isActive})=>isActive?'active':''}><Icon size={17}/><span>{label}</span></NavLink>)}</div>
+  <div className="pz-plus-wrap"><button className="pz-nav-live" onClick={()=>setOpen(v=>!v)} aria-label="Open connection options" aria-expanded={open}><Plus size={25}/></button>{open&&<div className="pz-plus-menu">{choices.map(({label,detail,to,Icon})=><button key={to+label} onClick={()=>{setOpen(false);navigate(to)}}><Icon size={18}/><span><b>{label}</b><small>{detail}</small></span></button>)}</div>}</div>
+  <div className="pz-nav-links pz-nav-right">{links.slice(3).map(({to,label,Icon})=><NavLink key={to} to={to} className={({isActive})=>isActive?'active':''}><Icon size={17}/><span>{label}</span></NavLink>)}<NavLink to="/toys"><ShoppingBag size={17}/><span>Toys</span></NavLink></div>
+ </nav>;
+}
