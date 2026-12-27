@@ -27,12 +27,12 @@ export default function ConversationsPage(){
  },[params]);
  useEffect(()=>{void load()},[load]);
  useEffect(()=>{
-  if(!supabase||!active||!user)return;
+  const client=supabase;if(!client||!active||!user)return;
   let alive=true;
-  const getMessages=async()=>{const {data,error:e}=await supabase.from('pleziah_direct_messages').select('id,conversation_id,sender_id,body,created_at,read_at').eq('conversation_id',active).order('created_at',{ascending:true}).limit(200);if(!alive)return;if(e){setError(e.message);return;}setMessages((data||[]) as Message[]);await supabase.rpc('pleziah_mark_conversation_read',{p_conversation_id:active});setUnread(prev=>({...prev,[active]:0}));};
+  const getMessages=async()=>{const {data,error:e}=await client.from('pleziah_direct_messages').select('id,conversation_id,sender_id,body,created_at,read_at').eq('conversation_id',active).order('created_at',{ascending:true}).limit(200);if(!alive)return;if(e){setError(e.message);return;}setMessages((data||[]) as Message[]);await client.rpc('pleziah_mark_conversation_read',{p_conversation_id:active});setUnread(prev=>({...prev,[active]:0}));};
   void getMessages();
-  const channel=supabase.channel('pleziah-dm-'+active).on('postgres_changes',{event:'INSERT',schema:'public',table:'pleziah_direct_messages',filter:'conversation_id=eq.'+active},payload=>{const m=payload.new as Message;setMessages(prev=>prev.some(x=>x.id===m.id)?prev:[...prev,m]);setLatestMessages(prev=>({...prev,[active]:m}));if(m.sender_id!==user.id){void supabase!.rpc('pleziah_mark_conversation_read',{p_conversation_id:active});setUnread(prev=>({...prev,[active]:0}));}}).subscribe();
-  return()=>{alive=false;void supabase!.removeChannel(channel)};
+  const channel=client.channel('pleziah-dm-'+active).on('postgres_changes',{event:'INSERT',schema:'public',table:'pleziah_direct_messages',filter:'conversation_id=eq.'+active},payload=>{const m=payload.new as Message;setMessages(prev=>prev.some(x=>x.id===m.id)?prev:[...prev,m]);setLatestMessages(prev=>({...prev,[active]:m}));if(m.sender_id!==user.id){void client.rpc('pleziah_mark_conversation_read',{p_conversation_id:active});setUnread(prev=>({...prev,[active]:0}));}}).subscribe();
+  return()=>{alive=false;void client.removeChannel(channel)};
  },[active,user]);
  const current=conversations.find(c=>c.id===active);
  const otherId=current?(current.user_one===user?.id?current.user_two:current.user_one):'';
