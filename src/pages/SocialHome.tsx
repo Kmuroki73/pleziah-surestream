@@ -14,6 +14,7 @@ const shuffle=<T,>(items:T[])=>{const copy=[...items];for(let i=copy.length-1;i>
 export default function SocialHome(){
  const navigate=useNavigate();
  const [videos,setVideos]=useState<VideoItem[]>([]);
+ const [visibleCount,setVisibleCount]=useState(20);
  const [loading,setLoading]=useState(true);
  const [ageOK,setAgeOK]=useState(false);
  const [prompt,setPrompt]=useState<'meet'|'discover'|null>(null);
@@ -42,7 +43,7 @@ export default function SocialHome(){
   (async()=>{
    let r2Videos:VideoItem[]=[];
    try{
-    const response=await fetch('/api/r2-shorts',{cache:'no-store'});
+    const response=await fetch('/api/r2-shorts?category=shorts&limit=100',{cache:'no-store'});
     if(response.ok){
      const payload=await response.json();
      r2Videos=(Array.isArray(payload.items)?payload.items:[])
@@ -50,9 +51,21 @@ export default function SocialHome(){
       .map((v:any)=>({id:String(v.id),title:String(v.title||'Pleziah Short'),description:String(v.description||'Pleziah original Short.'),url:v.url,source:'file' as const}));
     }
    }catch{}
-   const combined=shuffle([...r2Videos,...localVideos]);
+   let communityVideos:VideoItem[]=[];
+   try{
+    if(supabase){
+     const {data}=await supabase.from('pleziah_shorts')
+      .select('id,video_url,caption,display_name,created_at')
+      .eq('world','adult').eq('publication_status','published')
+      .order('created_at',{ascending:false}).limit(100);
+     communityVideos=(data||[]).filter((v:any)=>typeof v.video_url==='string'&&/^https?:/i.test(v.video_url))
+      .map((v:any)=>({id:'community-'+v.id,title:v.display_name||'Pleziah Short',description:v.caption||'Community Short.',url:v.video_url,source:'file' as const}));
+    }
+   }catch{}
+   const combined=shuffle([...r2Videos,...communityVideos,...localVideos]);
    if(alive){
-    setVideos(combined.slice(0,5));
+    setVideos(combined);
+    setVisibleCount(20);
     if(!combined.length)setError('No published Shorts are available yet.');
     setLoading(false);
    }
@@ -94,17 +107,18 @@ export default function SocialHome(){
   <header className="pz-home-topbar"><Link to="/" className="pz-home-brand"><b>P</b><span>PLEZIAH<small>AFTER DARK</small></span></Link><nav><Link to="/adult/shorts">XXXShorts</Link><Link to="/discover">Find your Freaky Half</Link><Link to="/conversations">Chats</Link></nav><button onClick={()=>user?navigate('/discover'):setAuthOpen(true)}>{user?<Heart size={14}/>:<LockKeyhole size={14}/>} {user?'My matches':'Join / Sign in'}</button></header>
   <section className="pz-home-intro"><div><span className="pz-social-kicker"><Sparkles size={13}/> PLEZIAH DISCOVERY</span><h1>Scroll into<br/><em>something new.</em></h1><p>Watch the Shorts. When you are ready, find your kind of connection.</p></div><div className="pz-home-intro-links"><span><ShieldCheck size={15}/> Adults only · 18+</span><span><Heart size={15}/> Consent first</span></div></section>
   {!ageOK?<section className="pz-home-age"><ShieldCheck size={28}/><h2>Adults only</h2><p>Confirm that you are 18 or older before viewing adult content. This prompt is an additional check, not formal age verification.</p><button onClick={confirmAge}>I am 18 or older <ArrowRight size={16}/></button></section>:<>
-   <section className="pz-home-section-head"><div><span className="pz-social-kicker">THE FIRST FIVE</span><h2>XXXShorts</h2><p>Original videos from Pleziah. Keep scrolling to the next clip.</p></div><Link to="/adult/shorts">See all Shorts <ArrowRight size={15}/></Link></section>
+   <section className="pz-home-section-head"><div><span className="pz-social-kicker">THE PLEZIAH FEED</span><h2>XXXShorts</h2><p>R2 originals, GitHub favourites and new community clips. Twenty at a time.</p></div><Link to="/adult/shorts">See all Shorts <ArrowRight size={15}/></Link></section>
    <section className="pz-home-shorts">
-    {loading&&!videos.length?<div className="pz-home-loading">Loading Shorts…</div>:videos.map((v,i)=><article className="pz-home-short" data-home-short-index={i} key={v.id}>
+    {loading&&!videos.length?<div className="pz-home-loading">Loading Shorts…</div>:videos.slice(0,visibleCount).map((v,i)=><article className="pz-home-short" data-home-short-index={i} key={v.id}>
      <div className="pz-home-short-media">
       {v.url?<video src={v.url} controls playsInline preload={i===0?'auto':'metadata'}/>:v.embed?<iframe src={v.embed} title={v.title} loading={i===0?'eager':'lazy'} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen/>:v.thumbnail?<img src={v.thumbnail} alt="Short preview"/>:<div className="pz-home-no-video"><Play size={28}/></div>}
       <div className="pz-home-short-gradient"/>
       <div className="pz-home-short-caption"><span>PLEZIAH · XXXSHORTS</span><h3>{v.title}</h3><p>{v.description}</p></div>
-      <span className="pz-home-short-number">0{i+1} / 05</span>
+      <span className="pz-home-short-number">{String(i+1).padStart(2,'0')} / {String(videos.length).padStart(2,'0')}</span>
      </div>
     </article>)}
     {!loading&&!videos.length&&<div className="pz-home-loading">{error||'No Shorts are available right now.'}</div>}
+    {visibleCount<videos.length&&<button className="pz-home-load-more" onClick={()=>setVisibleCount(count=>Math.min(videos.length,count+20))}>Load 20 more videos <ArrowRight size={16}/><small>{videos.length-visibleCount} waiting</small></button>}
    </section>
    <section className="pz-home-next-step">
     <span className="pz-social-kicker"><Heart size={13}/> READY TO CONNECT?</span>
