@@ -40,3 +40,29 @@
 .pz-home-next-step h2{margin:4px 0;font-size:clamp(30px,5vw,50px);line-height:1;letter-spacing:-.065em}
 .pz-home-next-step p{max-width:520px;margin:0;color:#d1bdcc;font-size:11px;line-height:1.7}
 .pz-home-next-step>a{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:8px;padding:13px 20px;border-radius:10px;background:linear-gradient(110deg,#d45f91,#91355f);color:#fff;text-decoration:none;font-size:10px;font-weight:950}
+
+
+/* Pleziah feed polish: ink-black video surfaces, wine-burgundy accents and warm-white connection panels. */
+.pz-home-discovery{background:#090609;color:#fff}
+.pz-home-topbar{background:rgba(18,7,13,.96);border-bottom-color:#673144}
+.pz-home-brand>b{background:linear-gradient(145deg,#f8edf1,#a83d60);color:#3b1020}
+.pz-home-topbar>button{background:#6d1838;border-color:#a44b68;color:#fff}
+.pz-home-intro{background:radial-gradient(ellipse at 88% 5%,#76233f 0,#371222 38%,#10080d 82%)}
+.pz-home-section-head h2{color:#fff}
+.pz-home-shorts{background:#35101f;gap:5px}
+.pz-home-short{background:#050405}
+.pz-home-short-media{height:min(100svh,1100px);min-height:480px;scroll-margin-top:78px}
+.pz-home-short-media>video,.pz-home-short-media>iframe{object-fit:contain}
+.pz-home-short-number{padding:7px 10px;border:1px solid #ffffff35;border-radius:30px;background:#160710c9}
+.pz-home-load-more{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:min(430px,calc(100% - 28px));margin:24px auto;padding:15px 20px;border:1px solid #8b3b56;border-radius:12px;background:linear-gradient(110deg,#791d40,#401025);color:#fff;font-size:11px;font-weight:950;cursor:pointer}
+.pz-home-load-more small{width:100%;color:#e9bccb;font-size:9px;font-weight:600}
+.pz-home-next-step{margin:38px clamp(14px,4vw,54px) 24px;padding:clamp(34px,6vw,64px) 22px;border:1px solid #e8c8d3;border-radius:22px;background:linear-gradient(135deg,#fff9fb,#f2e3e9);color:#290e19;text-align:center}
+.pz-home-next-step>span{color:#8b294b}
+.pz-home-next-step h2{color:#2b0d19}
+.pz-home-next-step p{color:#684554}
+.pz-home-next-step>a{background:linear-gradient(110deg,#8f2047,#55132e);box-shadow:0 10px 30px #651a3735}
+.pz-home-age{border-color:#7f3650;background:linear-gradient(145deg,#21101a,#10090e)}
+.pz-home-age button{background:linear-gradient(110deg,#9b2a53,#59152f)}
+.pz-home-prompt{border-color:#a44a6a;background:radial-gradient(ellipse at 100% 0,#762540,#28111e 60%,#11090e)}
+.pz-home-prompt-actions .primary,.pz-home-auth-submit{background:linear-gradient(110deg,#a22d57,#661732)}
+@media(max-width:650px){.pz-home-short-media{height:88svh;min-height:430px}.pz-home-short-media>video,.pz-home-short-media>iframe{object-fit:contain}.pz-home-load-more{margin:18px auto}}
