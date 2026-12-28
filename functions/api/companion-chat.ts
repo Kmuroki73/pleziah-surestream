@@ -45,7 +45,7 @@ async function groqReply(env: Env, messages: Array<{ role: string; content: stri
     method: 'POST',
     headers: { authorization: 'Bearer ' + env.GROQ_API_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+      model: env.GROQ_MODEL || 'openai/gpt-oss-120b',
       messages,
       temperature: 0.72,
       max_tokens: 420
@@ -64,7 +64,7 @@ async function geminiReply(env: Env, messages: Array<{ role: string; content: st
     role: message.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: message.content }]
   }));
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(String(env.GEMINI_API_KEY));
   const response = await fetch(url, {
     method: 'POST',
