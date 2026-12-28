@@ -4,6 +4,7 @@ import {ArrowRight,Heart,LockKeyhole,Play,ShieldCheck,Sparkles,X} from 'lucide-r
 import {supabase} from '../lib/supabase';
 import {GITHUB_SHORTS} from '../data/githubShorts';
 import {buildVideoMetadata} from '../data/videoMetadata';
+import ShortVideoCard from '../components/ShortVideoCard';
 import '../social.css';
 import './HomeDiscovery.css';
 
@@ -110,14 +111,20 @@ export default function SocialHome(){
   {!ageOK?<section className="pz-home-age"><ShieldCheck size={28}/><h2>Adults only</h2><p>Confirm that you are 18 or older before viewing adult content. This prompt is an additional check, not formal age verification.</p><button onClick={confirmAge}>I am 18 or older <ArrowRight size={16}/></button></section>:<>
    <section className="pz-home-section-head"><div><span className="pz-social-kicker">THE PLEZIAH FEED</span><h2>XXXShorts</h2><p>R2 originals, GitHub favourites and new community clips. Twenty at a time.</p></div><Link to="/adult/shorts">See all Shorts <ArrowRight size={15}/></Link></section>
    <section className="pz-home-shorts">
-    {loading&&!videos.length?<div className="pz-home-loading">Loading Shorts…</div>:videos.slice(0,visibleCount).map((v,i)=><article className="pz-home-short" data-home-short-index={i} key={v.id}>
-     <div className="pz-home-short-media">
-      {v.url?<video src={v.url} controls playsInline preload={i===0?'auto':'metadata'}/>:v.embed?<iframe src={v.embed} title={v.title} loading={i===0?'eager':'lazy'} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen/>:v.thumbnail?<img src={v.thumbnail} alt="Short preview"/>:<div className="pz-home-no-video"><Play size={28}/></div>}
-      <div className="pz-home-short-gradient"/>
-      <div className="pz-home-short-caption"><span>PLEZIAH · XXXSHORTS</span><h3>{v.title}</h3><p>{v.description}</p>{v.tags?.length?<p className="pz-home-short-hashtags">{v.tags.slice(0,8).map(tag=>'#'+tag).join(' ')}</p>:null}</div>
-      <span className="pz-home-short-number">{String(i+1).padStart(2,'0')} / {String(videos.length).padStart(2,'0')}</span>
-     </div>
-    </article>)}
+    {loading&&!videos.length?<div className="pz-home-loading">Loading Shorts…</div>:videos.slice(0,visibleCount).map((v,i)=><div className="pz-home-short-wrapper" data-home-short-index={i} key={v.id}>
+     <ShortVideoCard
+      videoKey={v.id.startsWith('r2-')?v.id.slice(3):v.id}
+      title={v.title}
+      description={v.description}
+      url={v.url}
+      embed={v.embed}
+      thumbnail={v.thumbnail}
+      tags={v.tags||[]}
+      sourceLabel="PLEZIAH · XXXSHORTS"
+      preload={i===0?'auto':'metadata'}
+      onSignIn={()=>setAuthOpen(true)}
+     />
+    </div>)}
     {!loading&&!videos.length&&<div className="pz-home-loading">{error||'No Shorts are available right now.'}</div>}
     {visibleCount<videos.length&&<button className="pz-home-load-more" onClick={()=>setVisibleCount(count=>Math.min(videos.length,count+20))}>Load 20 more videos <ArrowRight size={16}/><small>{videos.length-visibleCount} waiting</small></button>}
    </section>
