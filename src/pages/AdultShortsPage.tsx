@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, Bookmark, Heart, Play, Search, Share2, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, Heart, Play, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { GITHUB_SHORTS } from '../data/githubShorts';
 import { buildVideoMetadata } from '../data/videoMetadata';
+import ShortVideoCard from '../components/ShortVideoCard';
 import './AdultShortsPage.css';
 
 type Source='r2'|'github'|'community'|'partner';
@@ -33,14 +34,12 @@ export default function AdultShortsPage(){
  const [sourceFilter,setSourceFilter]=useState<'all'|Source>('all');
  const [loading,setLoading]=useState(true);
  const [ageOK,setAgeOK]=useState(false);
- const [saved,setSaved]=useState<string[]>([]);
  const [error,setError]=useState('');
 
  useEffect(()=>{
   try{
    setAgeOK(localStorage.getItem('pleziah-18-confirmed-v2')==='yes');
-   setSaved(JSON.parse(localStorage.getItem('pleziah-saved-shorts')||'[]'));
-  }catch{setAgeOK(false);setSaved([])}
+  }catch{setAgeOK(false)}
  },[]);
 
  useEffect(()=>{
@@ -93,14 +92,6 @@ export default function AdultShortsPage(){
  }),[videos,query,activeTag,sourceFilter]);
  const visible=filtered.slice(0,visibleCount);
 
- const saveVideo=(id:string)=>{
-  const next=saved.includes(id)?saved.filter(value=>value!==id):[...saved,id];
-  setSaved(next);try{localStorage.setItem('pleziah-saved-shorts',JSON.stringify(next))}catch{}
- };
- const shareVideo=async(title:string)=>{
-  if(navigator.share){try{await navigator.share({title,text:'Discover this video on Pleziah',url:window.location.href})}catch{}}
-  else{try{await navigator.clipboard.writeText(window.location.href)}catch{}}
- };
  const confirmAge=()=>{try{localStorage.setItem('pleziah-18-confirmed-v2','yes')}catch{}setAgeOK(true)};
 
  return <main className="ae-page ae-next-feed">
@@ -122,18 +113,19 @@ export default function AdultShortsPage(){
    </section>
    <div className="ae-feed-summary"><span>{filtered.length.toLocaleString()} videos</span><span>Showing {visible.length.toLocaleString()} · batches of 20</span></div>
    {loading?<div className="ae-loading">Loading your video room…</div>:error&&videos.length===0?<div className="ae-empty"><Play size={26}/><h2>More clips are on the way.</h2><p>{error}</p></div>:filtered.length===0?<div className="ae-empty"><Search size={26}/><h2>No matching videos.</h2><p>Try another search or category.</p><button onClick={()=>{setQuery('');setActiveTag('');setSourceFilter('all')}}>Clear filters</button></div>:<section className="ae-feed" aria-label="XXXShorts video feed">
-    {visible.map((video,index)=><article className="ae-video-card" key={video.id} id={'video-'+video.id}>
-     <div className="ae-player-wrap">
-      {video.url?<video src={video.url} controls playsInline preload={index===0?'auto':'metadata'} poster={video.thumbnail} />:video.embed?<iframe src={video.embed} title={video.title} loading={index===0?'eager':'lazy'} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:video.thumbnail?<img src={video.thumbnail} alt={video.title}/>:<div className="ae-player-fallback"><Play size={32}/></div>}
-      <div className="ae-video-vignette"/>
-      <div className="ae-video-caption"><small>{sourceLabel[video.source]}</small><h2>{video.title}</h2><p>{video.description}</p><div>{tagsOf(video).slice(0,8).map(tag=><button key={tag} onClick={()=>{setActiveTag(tag);setVisibleCount(20)}}>#{tag.replace(/-/g,' ')}</button>)}</div></div>
-      <div className="ae-video-actions">
-       <button className={saved.includes(video.id)?'is-active':''} onClick={()=>saveVideo(video.id)} aria-label={saved.includes(video.id)?'Remove saved video':'Save video'}><Bookmark size={19}/><small>{saved.includes(video.id)?'Saved':'Save'}</small></button>
-       <button onClick={()=>void shareVideo(video.title)} aria-label="Share video"><Share2 size={19}/><small>Share</small></button>
-       <Link to="/discover" aria-label="Find a match"><Heart size={20}/><small>Match</small></Link>
-      </div>
-     </div>
-    </article>)}
+    {visible.map((video,index)=><ShortVideoCard
+     key={video.id}
+     videoKey={video.id.startsWith('r2-')?video.id.slice(3):video.id}
+     title={video.title}
+     description={video.description}
+     url={video.url}
+     embed={video.embed}
+     thumbnail={video.thumbnail}
+     tags={tagsOf(video)}
+     sourceLabel={sourceLabel[video.source]}
+     preload={index===0?'auto':'metadata'}
+     onSignIn={()=>window.location.assign('/')}
+    />)}
    </section>}
    {visibleCount<filtered.length&&<button className="ae-load-more" onClick={()=>setVisibleCount(count=>Math.min(filtered.length,count+20))}>Load 20 more <ArrowDown size={15}/><small>{filtered.length-visibleCount} remaining</small></button>}
    <section className="ae-feed-end"><span className="ae-kicker">YOUR NEXT CONNECTION</span><h2>Find Your Freaky Half.</h2><p>Great chemistry starts with shared interests. Tell Pleziah what you like and discover your people.</p><Link to="/discover">Set your preferences <Heart size={16}/></Link></section>
