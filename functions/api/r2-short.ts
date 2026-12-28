@@ -1,11 +1,12 @@
-interface R2Body {
-  body?:ReadableStream<Uint8Array>;
+interface R2Meta {
   size:number;
   httpMetadata?:{contentType?:string};
   httpEtag?:string;
 }
+interface R2Body extends R2Meta { body?:ReadableStream<Uint8Array> }
 interface Env {
   PLEZIAH_R2?: {
+    head(key:string):Promise<R2Meta|null>;
     get(key:string,options?:{range?:{offset:number;length:number}}):Promise<R2Body|null>;
   };
 }
@@ -37,13 +38,11 @@ export const onRequestGet:PagesFunction<Env>=async({request,env})=>{
   }
   try{
     const rawRange=request.headers.get('Range');
-    const range=rawRange?rangeFor(rawRange,Number.MAX_SAFE_INTEGER):null;
-    // Determine full object metadata first so byte ranges are checked against its real size.
-    const full=await env.PLEZIAH_R2.get(key);
-    if(!full||!full.body)return new Response('Not found.',{status:404});
-    const actualRange=rawRange?rangeFor(rawRange,full.size):null;
-    if(rawRange&&!actualRange)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${full.size}`,'Accept-Ranges':'bytes'}});
-    const object=actualRange?await env.PLEZIAH_R2.get(key,{range:actualRange}):full;
+    const meta=await env.PLEZIAH_R2.head(key);
+    if(!meta)return new Response('Not found.',{status:404});
+    const actualRange=rawRange?rangeFor(rawRange,meta.size):null;
+    if(rawRange&&!actualRange)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${meta.size}`,'Accept-Ranges':'bytes'}});
+    const object=await env.PLEZIAH_R2.get(key,actualRange?{range:actualRange}:undefined);
     if(!object||!object.body)return new Response('Not found.',{status:404});
     const headers=new Headers({
       'content-type':object.httpMetadata?.contentType||mime(key),
@@ -55,11 +54,11 @@ export const onRequestGet:PagesFunction<Env>=async({request,env})=>{
     if(object.httpEtag)headers.set('etag',object.httpEtag);
     if(actualRange){
       headers.set('content-length',String(actualRange.length));
-      headers.set('content-range',`bytes ${actualRange.offset}-${actualRange.offset+actualRange.length-1}/${full.size}`);
+      headers.set('content-range',`bytes ${actualRange.offset}-${actualRange.offset+actualRange.length-1}/${meta.size}`);
       return new Response(object.body,{status:206,headers});
     }
-    headers.set('content-length',String(full.size));
-    return new Response(full.body,{status:200,headers});
+    headers.set('content-length',String(meta.size));
+    return new Response(object.body,{status:200,headers});
   }catch{
     return new Response('R2 video could not be read.',{status:502});
   }
