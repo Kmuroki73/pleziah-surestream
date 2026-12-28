@@ -73,7 +73,7 @@ export default function AdultShortsPage(){
      embed:item.embed?.url||item.embed_url||item.player_url||undefined,thumbnail:item.thumbnail||item.thumbnail_url,
      tags:[...(item.tags||[]).map(t=>typeof t==='string'?t:(t.slug||t.name||'')),...(item.categories||[]).map(t=>typeof t==='string'?t:(t.slug||t.name||''))].filter(Boolean),
      source:'partner' as const,uploaded:item.published_at
-    })).filter(item=>!!item.embed||!!item.thumbnail);
+    })).filter((item:FeedVideo)=>!!item.embed||!!item.thumbnail);
    const combined=shuffle([...r2Videos,...communityVideos,...githubVideos,...partnerVideos]);
    if(alive){
     setVideos(combined);setVisibleCount(20);
