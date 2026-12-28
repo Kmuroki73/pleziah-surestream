@@ -73,7 +73,7 @@ export default function ShortVideoCard({
   const loadSocial = useCallback(async () => {
     if (!supabase || loadedRef.current) return;
     loadedRef.current = true;
-    const [userResult, commentResult, reactionResult] = await Promise.all([
+    const [userResult, commentResult, reactionResult, commentCountResult] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('pleziah_bundled_video_comments')
         .select('id,display_name,body,created_at')
