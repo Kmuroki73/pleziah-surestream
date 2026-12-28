@@ -1,0 +1,65 @@
+.pz-toys-page{max-width:1440px!important;padding:26px clamp(13px,3vw,42px) 80px!important;background:#f8f2f5;color:#29101c;min-height:100vh}
+.pz-toys-hero{position:relative;display:flex;align-items:end;justify-content:space-between;gap:26px;min-height:350px;padding:clamp(26px,5vw,62px);overflow:hidden;border:1px solid #e8cbd6;border-radius:26px;background:radial-gradient(ellipse at 84% 5%,#f0d5df 0,#fff8fb 42%,#f3e5eb 100%)}
+.pz-toys-hero:after{content:"";position:absolute;right:10%;top:-260px;width:500px;height:500px;border:1px solid #8c2b4b2b;border-radius:50%;box-shadow:0 0 0 45px #8c2b4b0b,0 0 0 90px #8c2b4b07;pointer-events:none}
+.pz-toys-hero-copy,.pz-toys-market{position:relative;z-index:1}
+.pz-toys-hero .pz-kicker,.pz-toys-heading .pz-kicker{color:#8b294b}
+.pz-toys-hero h1{margin:13px 0 11px;color:#24101a;font-size:clamp(42px,7vw,76px);line-height:.92;letter-spacing:-.075em}
+.pz-toys-hero p{max-width:590px;color:#755363;font-size:12px;line-height:1.8}
+.pz-toys-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
+.pz-toys-hero-actions a{display:inline-flex;align-items:center;gap:8px;padding:12px 15px;border-radius:10px;background:#6e1838;color:#fff;text-decoration:none;font-size:10px;font-weight:900}
+.pz-toys-hero-actions a+a{border:1px solid #b97a91;background:#fff;color:#70213e}
+.pz-toys-market{display:grid;gap:9px;flex:none;min-width:195px;padding:16px;border:1px solid #e1c3cf;border-radius:15px;background:#fff}
+.pz-toys-market label{display:grid;gap:8px;color:#8b294b;font-size:8px;font-weight:950;letter-spacing:.14em}
+.pz-toys-market select{width:100%;padding:11px;border:1px solid #e3ccd5;border-radius:9px;background:#fff;color:#311421;font-size:10px}
+.pz-toys-market small{color:#947183;font-size:8px}
+.pz-toys-video-section,.pz-toys-partners,.pz-toys-products{margin-top:37px}
+.pz-toys-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 15px}
+.pz-toys-heading h2{margin:6px 0 4px;color:#29101c;font-size:clamp(25px,4vw,37px);letter-spacing:-.06em}
+.pz-toys-heading p{margin:0;color:#846979;font-size:10px;line-height:1.6}
+.pz-toys-heading>span{flex:none;color:#8e6f7e;font-size:9px;font-weight:900}
+.pz-toys-tags{display:flex;gap:7px;overflow:auto;padding:0 0 14px}
+.pz-toys-tags button{border:1px solid #e3cbd5;border-radius:99px;padding:8px 12px;background:#fff;color:#714a5c;font-size:9px;font-weight:850;white-space:nowrap}
+.pz-toys-tags button.active{border-color:#741c3c;background:#741c3c;color:#fff}
+.pz-toys-video-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pz-toys-video-card{overflow:hidden;border:1px solid #4b1b30;border-radius:16px;background:#10070c;box-shadow:0 12px 28px #3b11201a}
+.pz-toys-video-frame{position:relative;aspect-ratio:9/16;background:#050305}
+.pz-toys-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#050305}
+.pz-toys-video-frame>span{position:absolute;left:10px;top:10px;padding:6px 8px;border:1px solid #ffffff40;border-radius:99px;background:#1c0711c9;color:#f4dce5;font-size:7px;font-weight:950;letter-spacing:.12em;pointer-events:none}
+.pz-toys-video-copy{padding:12px;color:#fff}
+.pz-toys-video-copy h3{margin:0 0 6px;color:#fff;font-size:12px}
+.pz-toys-video-copy p{margin:0 0 9px;color:#d7c1cc;font-size:9px;line-height:1.55}
+.pz-toys-video-copy>div{display:flex;flex-wrap:wrap;gap:5px}
+.pz-toys-video-copy small{padding:5px 7px;border:1px solid #6e3148;border-radius:99px;color:#f0bfd0;font-size:7px}
+.pz-toys-empty{display:grid;justify-items:center;gap:8px;padding:34px 20px;border:1px dashed #d9b8c6;border-radius:17px;background:#fff;color:#73314d;text-align:center}
+.pz-toys-empty h3{margin:0;color:#2d1420;font-size:17px}
+.pz-toys-empty p{max-width:540px;margin:0;color:#866a79;font-size:10px;line-height:1.7}
+.pz-toys-empty code{color:#8b294b}
+.pz-toys-more{display:flex;align-items:center;justify-content:center;gap:9px;margin:17px auto 0;padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(110deg,#8c2045,#4d1029);color:#fff;font-size:9px;font-weight:950}
+.pz-toys-partners{padding:26px;border:1px solid #e4cbd4;border-radius:20px;background:#fff}
+.pz-toys-partner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.pz-toys-partner{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:17px;border:1px solid #ead9e0;border-radius:14px;background:#fffafb}
+.pz-toys-partner-mark{display:grid;align-content:center;justify-items:center;gap:4px;min-height:94px;border-radius:11px;background:#4e112b;color:#f2c9d8}
+.pz-toys-partner-mark b{font-size:17px;letter-spacing:.08em}
+.pz-toys-partner small{color:#963552;font-size:7px;font-weight:950;letter-spacing:.13em}
+.pz-toys-partner h3{margin:5px 0 2px;color:#29101c;font-size:15px}
+.pz-toys-partner span{color:#936a7d;font-size:8px}
+.pz-toys-partner p{margin:8px 0;color:#765d6a;font-size:9px;line-height:1.6}
+.pz-toys-partner em{color:#8b294b;font-size:8px;font-style:normal;font-weight:850}
+.pz-toys-products{padding:26px;border:1px solid #e3ccd5;border-radius:20px;background:#170810}
+.pz-toys-products .pz-toys-heading h2{color:#fff}.pz-toys-products .pz-toys-heading p{color:#d1b7c3}.pz-toys-products .pz-toys-heading>span{color:#e9b8ca}
+.pz-toys-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.pz-toys-product-card{overflow:hidden;border:1px solid #653046;border-radius:14px;background:#fff}
+.pz-toys-product-card>video,.pz-toys-product-card>img,.pz-toys-product-placeholder{display:block;width:100%;aspect-ratio:4/4.4;object-fit:cover;background:#090609}
+.pz-toys-product-placeholder{display:grid;place-items:center;color:#e7b7c8}
+.pz-toys-product-copy{display:grid;gap:7px;padding:13px}
+.pz-toys-product-copy>small{color:#973653;font-size:8px;font-weight:900}
+.pz-toys-product-copy h3{margin:0;color:#2d1120;font-size:13px}
+.pz-toys-product-copy p{margin:0;color:#775b69;font-size:9px;line-height:1.6}
+.pz-toys-rating{display:flex;align-items:center;gap:5px;color:#8d284c;font-size:8px}
+.pz-toys-product-copy>b{color:#2f1220;font-size:12px}
+.pz-toys-product-copy>a{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;padding:10px;border-radius:9px;background:#711a3b;color:#fff;text-decoration:none;font-size:9px;font-weight:900}
+.pz-toys-message{padding:10px 12px;border-radius:9px;background:#351424;color:#f4dce5;font-size:10px}
+.pz-toys-disclosure{margin:18px 0;color:#886c7a;font-size:8px;text-align:center}
+@media(max-width:1100px){.pz-toys-video-grid,.pz-toys-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.pz-toys-hero{display:grid;gap:17px;min-height:0;padding:25px 18px}.pz-toys-hero h1{font-size:52px}.pz-toys-market{min-width:0;width:100%}.pz-toys-partner-grid{grid-template-columns:1fr}.pz-toys-video-grid,.pz-toys-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pz-toys-partners,.pz-toys-products{padding:16px}.pz-toys-heading h2{font-size:25px}}
+@media(max-width:460px){.pz-toys-video-grid,.pz-toys-product-grid{grid-template-columns:1fr}.pz-toys-video-card{max-width:430px;margin:0 auto;width:100%}.pz-toys-video-frame{aspect-ratio:9/16;max-height:72svh}.pz-toys-partner{grid-template-columns:62px 1fr;padding:12px}.pz-toys-partner-mark{min-height:80px}}
