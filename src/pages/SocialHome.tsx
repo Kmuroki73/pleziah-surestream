@@ -42,13 +42,12 @@ export default function SocialHome(){
   (async()=>{
    let r2Videos:VideoItem[]=[];
    try{
-    if(supabase){
-     const {data}=await supabase.from('pleziah_shorts')
-      .select('id,video_url,caption,display_name,created_at')
-      .eq('world','adult').eq('publication_status','published')
-      .order('created_at',{ascending:false}).limit(40);
-     r2Videos=(data||[]).filter((v:any)=>typeof v.video_url==='string'&&(v.video_url.startsWith('https://')||v.video_url.startsWith('http://')))
-      .map((v:any)=>({id:'r2-'+v.id,title:v.display_name||'Pleziah Short',description:v.caption||'Community Short.',url:v.video_url,source:'file' as const}));
+    const response=await fetch('/api/r2-shorts',{cache:'no-store'});
+    if(response.ok){
+     const payload=await response.json();
+     r2Videos=(Array.isArray(payload.items)?payload.items:[])
+      .filter((v:any)=>typeof v.url==='string'&&v.url.startsWith('/api/r2-short?'))
+      .map((v:any)=>({id:String(v.id),title:String(v.title||'Pleziah Short'),description:String(v.description||'Pleziah original Short.'),url:v.url,source:'file' as const}));
     }
    }catch{}
    const combined=shuffle([...r2Videos,...localVideos]);
