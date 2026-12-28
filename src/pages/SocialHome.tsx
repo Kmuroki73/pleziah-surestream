@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
-import {ArrowRight,Heart,LockKeyhole,ShieldCheck,Sparkles,X} from 'lucide-react';
+import {ArrowRight,Heart,LockKeyhole,Play,ShieldCheck,Sparkles,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import {GITHUB_SHORTS} from '../data/githubShorts';
 import {buildVideoMetadata} from '../data/videoMetadata';
