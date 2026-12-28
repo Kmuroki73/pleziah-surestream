@@ -47,7 +47,7 @@ export default function SocialHome(){
       .select('id,video_url,caption,display_name,created_at')
       .eq('world','adult').eq('publication_status','published')
       .order('created_at',{ascending:false}).limit(40);
-     r2Videos=(data||[]).filter((v:any)=>typeof v.video_url==='string'&&/^https?:\\/\\//i.test(v.video_url))
+     r2Videos=(data||[]).filter((v:any)=>typeof v.video_url==='string'&&(v.video_url.startsWith('https://')||v.video_url.startsWith('http://')))
       .map((v:any)=>({id:'r2-'+v.id,title:v.display_name||'Pleziah Short',description:v.caption||'Community Short.',url:v.video_url,source:'file' as const}));
     }
    }catch{}
