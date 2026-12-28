@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, Bookmark, Heart, Play, Search, Share2, ShieldCheck, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { GITHUB_SHORTS } from '../data/githubShorts';
+import { buildVideoMetadata } from '../data/videoMetadata';
 import './AdultShortsPage.css';
 
 type Source='r2'|'github'|'community'|'partner';
@@ -12,10 +13,9 @@ type FeedVideo={
 };
 type R2Item={id:string;title?:string;description?:string;url?:string;thumbnail?:string;tags?:string[];uploaded?:string};
 type PartnerItem={id?:string|number;title?:string;description?:string;thumbnail?:string;thumbnail_url?:string;embed?:{url?:string};embed_url?:string;player_url?:string;tags?:Array<string|{name?:string;slug?:string}>;categories?:Array<string|{name?:string;slug?:string}>;published_at?:string};
-const githubVideos:FeedVideo[]=GITHUB_SHORTS.map(item=>({
- id:'github-'+item.fileName,title:item.fileName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),
- description:'Original Pleziah video.',url:item.videoUrl,tags:['originals','shorts'],source:'github',uploaded:item.publishedAt
-}));
+const githubVideos:FeedVideo[]=GITHUB_SHORTS.map(item=>{const meta=buildVideoMetadata('github-'+item.fileName,item.fileName,'Original Pleziah video.',['originals','shorts'],'shorts');return{
+ id:'github-'+item.fileName,title:meta.title,description:meta.description,url:item.videoUrl,tags:meta.tags,source:'github',uploaded:item.publishedAt
+};});
 const shuffle=(items:FeedVideo[])=>{
  const result=[...items];
  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
@@ -55,7 +55,7 @@ export default function AdultShortsPage(){
    const [r2Payload,partnerPayload]=await Promise.all([r2Promise,partnerPromise]);
    const r2Videos:FeedVideo[]=(Array.isArray(r2Payload?.items)?r2Payload.items:[])
     .filter((item:R2Item)=>typeof item.url==='string'&&item.url.startsWith('/api/r2-short?'))
-    .map((item:R2Item)=>({id:item.id,title:item.title||'Pleziah Short',description:item.description||'Pleziah original video.',url:item.url,tags:item.tags||['shorts'],source:'r2' as const,uploaded:item.uploaded}));
+    .map((item:R2Item)=>{const meta=buildVideoMetadata(item.id,item.title,item.description,item.tags||['shorts'],'shorts');return{id:item.id,title:meta.title,description:meta.description,url:item.url,tags:meta.tags,source:'r2' as const,uploaded:item.uploaded};});
    let communityVideos:FeedVideo[]=[];
    if(supabase){
     try{
@@ -64,7 +64,7 @@ export default function AdultShortsPage(){
       .eq('world','adult').eq('publication_status','published')
       .order('created_at',{ascending:false}).limit(100);
      communityVideos=(data||[]).filter((item:any)=>typeof item.video_url==='string'&&/^https?:/i.test(item.video_url))
-      .map((item:any)=>({id:'community-'+item.id,shortId:item.id,title:item.display_name||'Community Short',description:item.caption||'Community video.',url:item.video_url,tags:item.hashtags||['community'],source:'community' as const,uploaded:item.created_at}));
+      .map((item:any)=>{const meta=buildVideoMetadata('community-'+item.id,item.display_name||'',item.caption||'Community video.',item.hashtags||['community'],'shorts');return{id:'community-'+item.id,shortId:item.id,title:meta.title,description:meta.description,url:item.video_url,tags:meta.tags,source:'community' as const,uploaded:item.created_at};});
     }catch{}
    }
    const partnerVideos:FeedVideo[]=(Array.isArray(partnerPayload?.results)?partnerPayload.results:Array.isArray(partnerPayload?.videos)?partnerPayload.videos:[])
@@ -126,7 +126,7 @@ export default function AdultShortsPage(){
      <div className="ae-player-wrap">
       {video.url?<video src={video.url} controls playsInline preload={index===0?'auto':'metadata'} poster={video.thumbnail} />:video.embed?<iframe src={video.embed} title={video.title} loading={index===0?'eager':'lazy'} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:video.thumbnail?<img src={video.thumbnail} alt={video.title}/>:<div className="ae-player-fallback"><Play size={32}/></div>}
       <div className="ae-video-vignette"/>
-      <div className="ae-video-caption"><small>{sourceLabel[video.source]}</small><h2>{video.title}</h2><p>{video.description}</p><div>{tagsOf(video).slice(0,5).map(tag=><button key={tag} onClick={()=>{setActiveTag(tag);setVisibleCount(20)}}>#{tag.replace(/-/g,' ')}</button>)}</div></div>
+      <div className="ae-video-caption"><small>{sourceLabel[video.source]}</small><h2>{video.title}</h2><p>{video.description}</p><div>{tagsOf(video).slice(0,8).map(tag=><button key={tag} onClick={()=>{setActiveTag(tag);setVisibleCount(20)}}>#{tag.replace(/-/g,' ')}</button>)}</div></div>
       <div className="ae-video-actions">
        <button className={saved.includes(video.id)?'is-active':''} onClick={()=>saveVideo(video.id)} aria-label={saved.includes(video.id)?'Remove saved video':'Save video'}><Bookmark size={19}/><small>{saved.includes(video.id)?'Saved':'Save'}</small></button>
        <button onClick={()=>void shareVideo(video.title)} aria-label="Share video"><Share2 size={19}/><small>Share</small></button>

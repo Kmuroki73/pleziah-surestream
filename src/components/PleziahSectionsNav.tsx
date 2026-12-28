@@ -14,6 +14,7 @@ const choices=[
  {label:'Go Live',detail:'Set up a room for your community',to:'/live/create',Icon:Radio},
  {label:'Find My Match',detail:'People who fit your vibe',to:'/discover',Icon:Heart},
  {label:'Private Room',detail:'Invite someone you connected with',to:'/conversations',Icon:Users},
+ {label:'AI Companions',detail:'Private chats with clearly labelled AI personalities',to:'/companion-chat',Icon:Sparkles},
  {label:'Explore Creators',detail:'Meet approved Pleziah creators',to:'/models',Icon:ShoppingBag}
 ];
 export default function PleziahSectionsNav(){

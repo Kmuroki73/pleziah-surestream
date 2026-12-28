@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ExternalLink, Heart, Play, ShoppingBag, Star, Store } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { buildVideoMetadata } from '../data/videoMetadata';
 import './PleziahSections.css';
 import './ToysPage.css';
 
@@ -34,7 +35,7 @@ export default function ToysPage(){
      const payload=await response.json();
      const r2Videos:ToyVideo[]=(Array.isArray(payload.items)?payload.items:[])
       .filter((item:any)=>typeof item.url==='string'&&item.url.startsWith('/api/r2-short?'))
-      .map((item:any)=>({id:String(item.id),title:String(item.title||'Pleasure & wellness'),description:String(item.description||'A Pleziah product video.'),url:item.url,tags:Array.isArray(item.tags)?item.tags:['toys'],uploaded:item.uploaded}));
+      .map((item:any)=>{const meta=buildVideoMetadata(String(item.id),String(item.title||''),String(item.description||''),Array.isArray(item.tags)?item.tags:['toys'],'toys');return{id:String(item.id),title:meta.title,description:meta.description,url:item.url,tags:meta.tags,uploaded:item.uploaded};});
      if(alive)setVideos(r2Videos);
     }
    }catch{}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Send, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Send, ShieldCheck, UserRound, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import '../social.css';
 
@@ -44,7 +44,7 @@ export default function ConversationsPage(){
  if(!supabase)return <main className="pz-social-page"><div className="pz-social-empty">Messaging is not configured.</div></main>;
  if(!user&&!loading)return <main className="pz-social-page"><div className="pz-social-empty"><MessageCircle size={28}/><h1>Sign in to your messages</h1><p>Your conversations are private to you and the other member.</p><button onClick={()=>navigate('/')}>Sign in to Pleziah</button></div></main>;
  return <main className="pz-social-page">
-  <header className="pz-social-page-head"><div><span className="pz-social-kicker">YOUR PEOPLE</span><h1>Messages</h1><p>Real conversations. Just between you and them.</p></div><button className="pz-social-back" onClick={()=>navigate('/discover')}><ArrowLeft size={15}/> Discover</button></header>
+  <header className="pz-social-page-head"><div><span className="pz-social-kicker">YOUR PEOPLE</span><h1>Messages</h1><p>Real conversations. Just between you and them.</p></div><div className="pz-chat-header-actions"><button className="pz-social-back" onClick={()=>navigate('/companion-chat')}><Sparkles size={15}/> AI Companions</button><button className="pz-social-back" onClick={()=>navigate('/discover')}><ArrowLeft size={15}/> Discover</button></div></header>
   {error&&<p className="pz-social-error">{error}</p>}
   <div className="pz-chat-layout">
    <aside className="pz-chat-list"><div className="pz-chat-list-head"><b>Conversations</b><span>{conversations.length}</span></div>

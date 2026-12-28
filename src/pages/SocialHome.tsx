@@ -3,12 +3,13 @@ import {Link,useNavigate} from 'react-router-dom';
 import {ArrowRight,Heart,LockKeyhole,Play,ShieldCheck,Sparkles,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import {GITHUB_SHORTS} from '../data/githubShorts';
+import {buildVideoMetadata} from '../data/videoMetadata';
 import '../social.css';
 import './HomeDiscovery.css';
 
-type VideoItem={id:string;title:string;description:string;url?:string;embed?:string;thumbnail?:string;source:'file'|'embed'};
+type VideoItem={id:string;title:string;description:string;tags?:string[];url?:string;embed?:string;thumbnail?:string;source:'file'|'embed'};
 
-const localVideos:VideoItem[]=GITHUB_SHORTS.map(v=>({id:v.fileName,title:v.fileName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),description:'A Pleziah community Short.',url:v.videoUrl,source:'file'}));
+const localVideos:VideoItem[]=GITHUB_SHORTS.map(v=>{const meta=buildVideoMetadata(v.fileName,v.fileName,'A Pleziah community Short.',['shorts'],'shorts');return{id:v.fileName,title:meta.title,description:meta.description,tags:meta.tags,url:v.videoUrl,source:'file'};});
 const shuffle=<T,>(items:T[])=>{const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
 
 export default function SocialHome(){
@@ -48,7 +49,7 @@ export default function SocialHome(){
      const payload=await response.json();
      r2Videos=(Array.isArray(payload.items)?payload.items:[])
       .filter((v:any)=>typeof v.url==='string'&&v.url.startsWith('/api/r2-short?'))
-      .map((v:any)=>({id:String(v.id),title:String(v.title||'Pleziah Short'),description:String(v.description||'Pleziah original Short.'),url:v.url,source:'file' as const}));
+      .map((v:any)=>{const meta=buildVideoMetadata(String(v.id),String(v.title||''),String(v.description||''),Array.isArray(v.tags)?v.tags:[],v.category==='toys'?'toys':v.category==='models'?'models':v.category==='stories'?'stories':'shorts');return{id:String(v.id),title:meta.title,description:meta.description,tags:meta.tags,url:v.url,source:'file' as const};});
     }
    }catch{}
    let communityVideos:VideoItem[]=[];
@@ -59,7 +60,7 @@ export default function SocialHome(){
       .eq('world','adult').eq('publication_status','published')
       .order('created_at',{ascending:false}).limit(100);
      communityVideos=(data||[]).filter((v:any)=>typeof v.video_url==='string'&&/^https?:/i.test(v.video_url))
-      .map((v:any)=>({id:'community-'+v.id,title:v.display_name||'Pleziah Short',description:v.caption||'Community Short.',url:v.video_url,source:'file' as const}));
+      .map((v:any)=>{const meta=buildVideoMetadata('community-'+v.id,v.display_name||'',v.caption||'Community Short.',['community'],'shorts');return{id:'community-'+v.id,title:meta.title,description:meta.description,tags:meta.tags,url:v.video_url,source:'file' as const};});
     }
    }catch{}
    const combined=shuffle([...r2Videos,...communityVideos,...localVideos]);
@@ -113,7 +114,7 @@ export default function SocialHome(){
      <div className="pz-home-short-media">
       {v.url?<video src={v.url} controls playsInline preload={i===0?'auto':'metadata'}/>:v.embed?<iframe src={v.embed} title={v.title} loading={i===0?'eager':'lazy'} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen/>:v.thumbnail?<img src={v.thumbnail} alt="Short preview"/>:<div className="pz-home-no-video"><Play size={28}/></div>}
       <div className="pz-home-short-gradient"/>
-      <div className="pz-home-short-caption"><span>PLEZIAH · XXXSHORTS</span><h3>{v.title}</h3><p>{v.description}</p></div>
+      <div className="pz-home-short-caption"><span>PLEZIAH · XXXSHORTS</span><h3>{v.title}</h3><p>{v.description}</p>{v.tags?.length?<p className="pz-home-short-hashtags">{v.tags.slice(0,8).map(tag=>'#'+tag).join(' ')}</p>:null}</div>
       <span className="pz-home-short-number">{String(i+1).padStart(2,'0')} / {String(videos.length).padStart(2,'0')}</span>
      </div>
     </article>)}
