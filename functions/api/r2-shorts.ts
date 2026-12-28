@@ -7,11 +7,12 @@ interface Env {
 const allowedCategories=['shorts','toys','models','stories','all'];
 const videoPattern=/\.(mp4|m4v|webm|mov)$/i;
 const categoryOf=(key:string)=>{
-  const first=(key.split('/')[0]||'').toLowerCase();
-  const name=(key.split('/').pop()||'').toLowerCase();
-  if(['toys','toy','shop','shops','products','product-videos'].includes(first)||/\b(toy|toys|product|products|wellness|shop)\b/.test(name))return 'toys';
-  if(['models','model','creators','creator'].includes(first))return 'models';
-  if(['stories','story'].includes(first))return 'stories';
+  const parts=key.split('/').filter(Boolean).map(part=>part.toLowerCase());
+  const folders=parts.slice(0,-1);
+  const name=parts[parts.length-1]||'';
+  if(folders.some(part=>['toys','toy','shop','shops','products','product-videos'].includes(part))||/\b(toy|toys|product|products|wellness|shop)\b/.test(name))return 'toys';
+  if(folders.some(part=>['models','model','creators','creator'].includes(part)))return 'models';
+  if(folders.some(part=>['stories','story'].includes(part)))return 'stories';
   return 'shorts';
 };
 export const onRequestGet:PagesFunction<Env>=async({request,env})=>{
