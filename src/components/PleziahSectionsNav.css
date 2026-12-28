@@ -8,4 +8,4 @@
 .pz-nav-right .pz-nav-notifications{position:relative}
 .pz-nav-right .pz-nav-notifications>i{position:absolute;top:1px;left:19px;min-width:15px;height:15px;display:grid;place-items:center;padding:0 4px;border:1px solid #18080f;border-radius:99px;background:#b72d57;color:#fff;font-size:7px;font-style:normal;font-weight:950;line-height:1}
 .pz-nav-right .pz-nav-notifications.active>i{background:#f3c2d2;color:#4b1129}
-@media(max-width:700px){.pz-nav-right .pz-nav-notifications>i{top:0;left:calc(50% + 5px)}.pz-nav-right a[href="/toys"]{display:none}.pz-nav-right a:last-child{display:flex}}
+@media(max-width:700px){.pz-nav-right .pz-nav-notifications>i{top:0;left:calc(50% + 5px)}.pz-nav-right a[href="/toys"]{display:none!important}.pz-nav-right a.pz-nav-notifications{display:flex!important}}
