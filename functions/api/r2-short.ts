@@ -33,7 +33,9 @@ const rangeFor=(header:string,size:number)=>{
 export const onRequestGet:PagesFunction<Env>=async({request,env})=>{
   const key=new URL(request.url).searchParams.get('key')||'';
   if(!env.PLEZIAH_R2)return new Response('R2 media binding is not configured.',{status:503});
-  if(!key.startsWith('shorts/')||key.includes('..')||key.includes('\\')||! /\.(mp4|m4v|webm|mov)$/i.test(key)){
+  const first=key.split('/')[0].toLowerCase();
+  const allowed=['shorts','toys','models','stories'];
+  if((key.includes('/')&&!allowed.includes(first))||(!key.includes('/')&&key.length===0)||key.includes('..')||key.includes('\\')||!/\.(mp4|m4v|webm|mov)$/i.test(key)){
     return new Response('Not found.',{status:404});
   }
   try{
