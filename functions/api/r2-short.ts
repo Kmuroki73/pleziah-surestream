@@ -33,9 +33,17 @@ const rangeFor=(header:string,size:number)=>{
 export const onRequestGet:PagesFunction<Env>=async({request,env})=>{
   const key=new URL(request.url).searchParams.get('key')||'';
   if(!env.PLEZIAH_R2)return new Response('R2 media binding is not configured.',{status:503});
-  const first=key.split('/')[0].toLowerCase();
-  const allowed=['shorts','toys','toy','shop','shops','products','product-videos','models','model','creators','creator','stories','story','videos'];
-  if((key.includes('/')&&!allowed.includes(first))||(!key.includes('/')&&key.length===0)||key.includes('..')||key.includes('\\')||!/\.(mp4|m4v|webm|mov)$/i.test(key)){
+  const parts=key.split('/');
+  const root=(parts[0]||'').toLowerCase();
+  const folders=['shorts','toys','toy','shop','shops','products','product-videos','models','model','creators','creator','stories','story','videos'];
+  const nestedCategory=root==='pleziah'?(parts[1]||'').toLowerCase():root;
+  const directPleziahFile=root==='pleziah'&&parts.length===2;
+  const allowedPath=parts.length===1
+    ? root.length>0
+    : root==='pleziah'
+      ? (directPleziahFile||folders.includes(nestedCategory))
+      : folders.includes(root);
+  if(!allowedPath||parts.some(part=>!part||part==='.'||part==='..')||key.includes('\\')||!/\.(mp4|m4v|webm|mov)$/i.test(key)){
     return new Response('Not found.',{status:404});
   }
   try{
