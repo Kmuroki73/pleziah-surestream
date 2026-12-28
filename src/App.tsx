@@ -10,6 +10,7 @@ import CreatorDiscoveryPage from './pages/CreatorDiscoveryPage';
 import { PleziahPage } from './pages/PleziahHub';
 import SocialHome from './pages/SocialHome';
 import ConversationsPage from './pages/ConversationsPage';
+import NotificationsPage from './pages/NotificationsPage';
 import MatchDiscoveryPage from './pages/MatchDiscoveryPage';
 import LiveRoomPage from './pages/LiveRoomPage';
 import AuthCallback from './pages/AuthCallback';
@@ -28,6 +29,7 @@ function AppRoutes(){
   <Route path="/" element={<SocialHome/>}/>
   <Route path="/auth/callback" element={<AuthCallback/>}/>
   <Route path="/conversations" element={<ConversationsPage/>}/>
+  <Route path="/notifications" element={<NotificationsPage/>}/>
   <Route path="/discover" element={<MatchDiscoveryPage/>}/>
   <Route path="/live/create" element={<LiveRoomPage/>}/>
   <Route path="/central-admin/*" element={<AdminDashboard/>}/>
