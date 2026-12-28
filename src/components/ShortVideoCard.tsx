@@ -114,20 +114,7 @@ export default function ShortVideoCard({
     }
   }, [videoKey]);
 
-  useEffect(() => {
-    if (!supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user?.id || null);
-      const metadata = session?.user?.user_metadata || {};
-      if (session?.user) setDisplayName(String(metadata.full_name || metadata.name || 'Pleziah Member').slice(0, 40));
-      else setDisplayName('Guest');
-      loadedRef.current = false;
-      setLiked(false);
-      setReposted(false);
-      void loadSocial();
-    });
-    return () => subscription.unsubscribe();
-  }, [loadSocial]);
+
 
   useEffect(() => {
     const node = articleRef.current;
@@ -158,6 +145,8 @@ export default function ShortVideoCard({
       return null;
     }
     setUserId(data.user.id);
+    const metadata = data.user.user_metadata || {};
+    setDisplayName(String(metadata.full_name || metadata.name || metadata.display_name || 'Pleziah Member').slice(0, 40));
     return data.user.id;
   };
 
