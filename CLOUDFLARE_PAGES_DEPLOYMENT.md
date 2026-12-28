@@ -26,3 +26,13 @@ Use these settings for the Pleziah production Pages project:
 5. Test `https://pleziah.top/` and a nested route in a fresh browser tab.
 
 Do not enable adult-content distribution by changing environment variables until market-specific legal checks and suitable age assurance are in place. A self-declared age gate alone is not age verification.
+
+
+## R2 Shorts feed binding
+
+The landing page reads original videos from the R2 bucket prefix `shorts/` through two Pages Functions:
+
+- `GET /api/r2-shorts` lists the video objects.
+- `GET /api/r2-short?key=shorts/...` streams each object and supports byte-range requests for video seeking.
+
+In Cloudflare Pages, open **Settings → Bindings → Add → R2 bucket**. Set the variable name to `PLEZIAH_R2` and select the existing bucket containing the `shorts/` folder. Save the binding and redeploy the Pages project. The GitHub-hosted videos remain as the fallback source if the R2 binding is not present.
