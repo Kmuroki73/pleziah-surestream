@@ -43,7 +43,7 @@ export default function SocialHome(){
   (async()=>{
    let r2Videos:VideoItem[]=[];
    try{
-    const response=await fetch('/api/r2-shorts?category=shorts&limit=100',{cache:'no-store'});
+    const response=await fetch('/api/r2-shorts?category=all&limit=100',{cache:'no-store'});
     if(response.ok){
      const payload=await response.json();
      r2Videos=(Array.isArray(payload.items)?payload.items:[])
