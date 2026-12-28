@@ -65,3 +65,9 @@
  .ae-video-actions button,.ae-video-actions a{min-width:42px;padding:7px 4px;border-radius:11px}.ae-video-caption h2{font-size:18px}
  .ae-feed-end{margin:18px 12px 0}.ae-next-feed .ae-age-gate{margin:35px 12px;padding:28px 18px}
 }
+
+/* Two-up desktop layout; comments/chat stay directly below their own video. */
+.ae-next-feed .ae-feed{max-width:1600px;padding:14px clamp(14px,3vw,42px) 28px;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.ae-next-feed .ae-feed>.pz-short-card{width:100%;max-width:none;margin:0;border-radius:18px}
+@media(max-width:899px){.ae-next-feed .ae-feed{grid-template-columns:minmax(0,1fr);max-width:760px;padding:10px 14px 22px}}
+@media(max-width:720px){.ae-next-feed .ae-feed{padding:8px 0 18px;gap:14px}.ae-next-feed .ae-feed>.pz-short-card{border-radius:0}}
