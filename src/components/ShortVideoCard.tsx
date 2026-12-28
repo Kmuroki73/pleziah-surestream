@@ -60,6 +60,7 @@ export default function ShortVideoCard({
   const [userId, setUserId] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState('Guest');
   const [comments, setComments] = useState<VideoComment[]>([]);
+  const [commentCount, setCommentCount] = useState(0);
   const [likeCount, setLikeCount] = useState(0);
   const [repostCount, setRepostCount] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -82,7 +83,10 @@ export default function ShortVideoCard({
       supabase.from('pleziah_bundled_video_reactions')
         .select('user_id,reaction')
         .eq('video_key', videoKey)
-        .limit(1000)
+        .limit(1000),
+      supabase.from('pleziah_bundled_video_comments')
+        .select('id', { count: 'exact', head: true })
+        .eq('video_key', videoKey)
     ]);
 
     const currentUser = userResult.data.user;
@@ -97,6 +101,7 @@ export default function ShortVideoCard({
     } else {
       setComments([...(commentResult.data || [])].reverse() as VideoComment[]);
     }
+    if (!commentCountResult.error) setCommentCount(commentCountResult.count || 0);
 
     if (reactionResult.error) {
       setLoadError(current => current || 'Likes and repost counts are temporarily unavailable.');
@@ -238,6 +243,7 @@ export default function ShortVideoCard({
       setNotice(error.message.includes('wait') ? 'Please wait a moment before chatting again.' : 'Your message could not be sent. Please try again.');
     } else if (data) {
       setComments(current => [...current, data as VideoComment].slice(-3));
+      setCommentCount(count => count + 1);
       setCommentText('');
       setLoadError('');
     }
@@ -274,7 +280,7 @@ export default function ShortVideoCard({
             <Heart size={20} fill={liked ? 'currentColor' : 'none'} /><small>{compactCount(likeCount)}</small>
           </button>
           <button type="button" onClick={focusChat} aria-label="Open video chat">
-            <MessageCircle size={20} /><small>Chat</small>
+            <MessageCircle size={20} /><small>{compactCount(commentCount)}</small>
           </button>
           <button type="button" className={reposted ? 'active' : ''} onClick={() => void repost()} aria-label="Repost video" disabled={busy !== null || reposted}>
             <Repeat2 size={20} /><small>{reposted ? 'Reposted' : compactCount(repostCount)}</small>
@@ -285,7 +291,7 @@ export default function ShortVideoCard({
       <section className="pz-short-chat" ref={chatRef} aria-label={`Chat for ${title}`}>
         <div className="pz-short-chat-head">
           <div><span>VIDEO CHAT</span><h4>Talk about this Short</h4></div>
-          <small>{comments.length} recent</small>
+          <small>{compactCount(commentCount)} comments</small>
         </div>
         <div className="pz-short-comments" aria-live="polite">
           {comments.length ? comments.map(comment => (
