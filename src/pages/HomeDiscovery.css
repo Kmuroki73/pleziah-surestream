@@ -66,3 +66,9 @@
 .pz-home-prompt{border-color:#a44a6a;background:radial-gradient(ellipse at 100% 0,#762540,#28111e 60%,#11090e)}
 .pz-home-prompt-actions .primary,.pz-home-auth-submit{background:linear-gradient(110deg,#a22d57,#661732)}
 @media(max-width:650px){.pz-home-short-media{height:88svh;min-height:430px}.pz-home-short-media>video,.pz-home-short-media>iframe{object-fit:contain}.pz-home-load-more{margin:18px auto}}
+
+/* Two-up desktop Shorts cards with each conversation attached beneath its video. */
+.pz-home-shorts{max-width:1600px;margin:0 auto;padding:12px clamp(12px,3vw,42px) 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;background:transparent}
+.pz-home-short-wrapper{min-width:0}
+.pz-home-shorts>.pz-home-loading,.pz-home-shorts>.pz-home-load-more{grid-column:1/-1}
+@media(max-width:720px){.pz-home-shorts{grid-template-columns:minmax(0,1fr);gap:14px;padding:8px 0 18px}.pz-home-short-wrapper{width:100%}}
